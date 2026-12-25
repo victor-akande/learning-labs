@@ -50,7 +50,7 @@ button.quiet{border-color:var(--line);font-weight:400}
 .seg{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem}
 .seg label{font-weight:400;border:1.5px solid var(--line);border-radius:8px;padding:.35rem .7rem;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
-.seg label:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.seg label.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .seg label:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
 .tick{display:flex;gap:.6rem;align-items:center;font-weight:700;min-height:40px}
 .tick input{width:22px;height:22px;accent-color:var(--blue)}

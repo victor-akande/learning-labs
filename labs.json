@@ -181,6 +181,16 @@
    ]
   },
   {
+   "slug": "averages",
+   "title": "Averages and range",
+   "about": "Drag the data and see which average moves. Then use frequency tables.",
+   "topic": "Chance and data",
+   "classes": [
+    "maths/p7",
+    "maths/year-9-higher"
+   ]
+  },
+  {
    "slug": "pie-charts",
    "title": "Pie charts",
    "about": "Turn a survey into angles, and angles back into people.",
@@ -268,6 +278,15 @@
    "title": "Sequences",
    "about": "Build linear, geometric and quadratic patterns and find the nth term.",
    "topic": "Algebra",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "triangles",
+   "title": "Sine rule, cosine rule and area",
+   "about": "Drag any triangle and see which rule fits.",
+   "topic": "Trigonometry",
    "classes": [
     "maths/year-9-higher"
    ]
@@ -367,6 +386,15 @@
    "title": "Reacting masses",
    "about": "Burn, heat and react. Predict the grams you will make.",
    "topic": "Equations and reacting masses",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "solutions",
+   "title": "Solutions and concentration in 3D",
+   "about": "Dissolve, dilute and measure. See n = c × V in a beaker.",
+   "topic": "Solutions",
    "classes": [
     "chemistry/s3"
    ]

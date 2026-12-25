@@ -84,7 +84,7 @@ export function handle(ctx, x, y, color = C.ink, r = 9) { ctx.beginPath(); ctx.a
 /** Calls step(dt seconds) each frame until it returns false. */
 export function animate(step) {
   let last = performance.now(), live = true;
-  const f = now => { if (!live) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (step(dt) !== false) requestAnimationFrame(f); };
+  const f = now => { if (!live) return; const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (step(dt) !== false) requestAnimationFrame(f); };
   requestAnimationFrame(f); return () => { live = false; };
 }
 
@@ -159,7 +159,7 @@ export async function lab(cfg) {
     } else {
       const r = c.options.map(([v, l]) => [v, el('input', {type: 'radio', name: c.id, value: v, onchange: () => on(v)}), l]);
       box = el('fieldset', {className: 'ctl'}, el('legend', {}, c.label), el('div', {className: 'seg'}, r.map(([, i, l]) => el('label', {}, i, l))));
-      put = v => r.forEach(([k, i]) => { i.checked = k === v; });
+      put = v => r.forEach(([k, i]) => { i.checked = k === v; i.parentElement?.classList.toggle('on', k === v); });
     }
     if (c.help) box.append(el('small', {}, c.help));
     panel.append(box); widgets[c.id] = {box, put};

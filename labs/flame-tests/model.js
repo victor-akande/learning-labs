@@ -1,3 +1,4 @@
+import {CATIONS, ANIONS, charge, pretty} from '../../kit/chem.js';
 /** Flame colour words follow the SQA data booklet wording used in class. */
 export const IONS = {
   Li: {sym: 'Li⁺', name: 'lithium', word: 'red', hex: '#ff1626'}, Na: {sym: 'Na⁺', name: 'sodium', word: 'yellow', hex: '#ffc014'}, K: {sym: 'K⁺', name: 'potassium', word: 'lilac', hex: '#b78bff'},
@@ -10,3 +11,8 @@ export function observe(ion, residue, air) {
 }
 /** Every ion that matches a colour word, because two ions share red. */
 export const matching = word => Object.keys(IONS).filter(k => IONS[k].word === word);
+const NEG = {chloride: 'Cl', nitrate: 'NO3'};
+/** Formula and ions of a salt: salt('Cu', 'nitrate') → Cu(NO₃)₂, Cu²⁺, NO₃⁻. */
+export function salt(ion, neg) { const n = CATIONS[ion]?.[0] ?? {Sr: 2}[ion], a = NEG[neg]; return {f: ion + (n === 1 ? pretty(a) : a.length > 2 ? `(${pretty(a)})${pretty('A' + n).slice(1)}` : `${a}${pretty('A' + n).slice(1)}`), pos: IONS[ion].sym, neg: pretty(a) + charge(ANIONS[a][0], -1), name: `${IONS[ion].name} ${neg}`}; }
+/** What a colour word allows you to say. */
+export const conclude = word => { const m = matching(word); return m.map(k => `${IONS[k].name}, ${IONS[k].sym}`).join(' or '); };

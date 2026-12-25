@@ -13,7 +13,7 @@ export function stage3d(parent, {bg = '#16233d', eye = [0, 2.4, 7], look = [0, 1
   new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (!w) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < 480 ? 50 : 38; cam.updateProjectionMatrix(); }).observe(box);
   let visible = true; new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(box);
   return {scene, cam, orbit, hemi, key, dom: renderer.domElement, run(step) { let last = performance.now(), t = 0;
-    renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!visible || document.hidden) return; t += dt; step(dt, t); orbit.update(); renderer.render(scene, cam); }); }};
+    renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (!visible || document.hidden) return; t += dt; step(dt, t); orbit.update(); renderer.render(scene, cam); }); }};
 }
 export const glass = (o = {}) => new MeshPhysicalMaterial({color: '#cfe4ff', transparent: true, opacity: .24, roughness: .06, clearcoat: 1, side: DoubleSide, depthWrite: false, ...o});
 export const solid = (color, o = {}) => new MeshStandardMaterial({color, roughness: .55, ...o});

@@ -1,4 +1,6 @@
 // Number helpers with no page code, so lab models and tests can use them too.
+// Older iPads and Chromebooks have no .at(), so add it before any lab code runs.
+for (const T of [Array, String]) if (!T.prototype.at) Object.defineProperty(T.prototype, 'at', {value(i) { const n = Math.trunc(i) || 0; return this[n < 0 ? this.length + n : n]; }, writable: true, configurable: true});
 export const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
 export const lcm = (a, b) => a && b ? Math.abs(a * b) / gcd(a, b) : 0;
 /** Rounds halves away from zero, as taught: round(-0.625) → -0.63. */

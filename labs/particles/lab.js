@@ -111,7 +111,7 @@ const working = S => ({state: stateWork, curve: curveWork, props: propsWork, eva
 
 const only = m => S => S.mode === m;
 lab({title: 'Particles in 3D', level: 'Chemistry and physics · states of matter', cover: {set: {sub: 'water', T: 100, real: 1, spin: 0}, wait: 1500},
-  lead: 'Choose an experiment. Heat, squash, pour or dissolve, and watch what the particles do.', classStart: {'physics/s4': {mode: 'curve'}},
+  lead: 'Choose an experiment. Heat, squash, pour or dissolve, and watch what the particles do. This is a model: real particles are far smaller, and there are far more of them.', classStart: {'physics/s4': {mode: 'curve'}},
   refs: [['molecules', 'Molecules in 3D'], ['solutions', 'Solutions'], ['latent-heat', 'Latent heat']],
   controls: [
     {id: 'mode', type: 'choice', label: 'Experiment', value: 'state', options: [['state', 'Heat and cool'], ['curve', 'Heating curve'], ['props', 'Shape, flow and squashing'], ['evap', 'Evaporate or boil'], ['skin', 'Surface tension'], ['spread', 'Spread a smell'], ['dissolve', 'Dissolve a solid (aq)']]},

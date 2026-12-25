@@ -1,4 +1,4 @@
-const MOLAR = 24000; // cm³ of any gas per mole at room temperature
+export const MOLAR = 24000; // cm³ of any gas per mole at room temperature
 export const GAS = {
   h2: {name: 'hydrogen', eq: 'Mg + 2HCl → MgCl₂ + H₂', solid: 'magnesium', gfm: 24, maxMass: .24}, co2: {name: 'carbon dioxide', eq: 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂', solid: 'calcium carbonate', gfm: 100, maxMass: 1},
   o2: {name: 'oxygen', eq: '2H₂O₂ → 2H₂O + O₂', solid: 'manganese dioxide catalyst', maxMass: 1}};
@@ -24,3 +24,9 @@ export function test(g, how, caught) {
   if (how === 'lit') return g === 'h2' ? ['A squeaky pop.', true] : g === 'co2' ? ['The lit splint goes out.', false] : ['The lit splint burns more brightly.', false];
   return g === 'co2' ? ['The limewater turns cloudy.', true] : ['The limewater stays clear.', false];
 }
+/** Facts used to choose a method. */
+export const FACTS = {h2: {soluble: 'almost insoluble in water', air: 'much lighter than air', ideal: 'over water'}, o2: {soluble: 'only very slightly soluble', air: 'slightly heavier than air', ideal: 'over water'}, co2: {soluble: 'fairly soluble in water', air: 'heavier than air', ideal: 'upward displacement of air'}};
+/** The one positive test for each gas. */
+export const PROOF = {h2: ['lit splint at the mouth of the tube', 'squeaky pop'], o2: ['glowing splint inside the tube', 'splint relights'], co2: ['bubble through limewater', 'turns cloudy']};
+/** Choosing a way to collect a gas: over water if it hardly dissolves, otherwise by displacing air. */
+export const choose = (insoluble, lighter) => insoluble ? 'over water' : lighter ? 'downward displacement of air' : 'upward displacement of air';
