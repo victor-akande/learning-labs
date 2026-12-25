@@ -413,6 +413,33 @@
    ]
   },
   {
+   "slug": "collision-theory",
+   "title": "Collision theory in 3D",
+   "about": "Watch particles crash. Only hits with enough energy react.",
+   "topic": "Rates of reaction",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "naming",
+   "title": "Naming compounds",
+   "about": "Prefixes, Roman numerals, -ide and -ate: turn names into formulae and back.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "reacting-solutions",
+   "title": "Reacting solutions",
+   "about": "Run a titration in 3D, then work out the unknown volume, mass or concentration.",
+   "topic": "Solutions",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
    "slug": "waves",
    "title": "Waves in 3D",
    "about": "Make transverse and longitudinal waves. Tune frequency, wavelength, amplitude and speed.",
@@ -431,9 +458,28 @@
    ]
   },
   {
+   "slug": "circuits",
+   "title": "Circuit builder",
+   "about": "Build series and parallel circuits. Read current, voltage, resistance and power.",
+   "topic": "Electricity",
+   "classes": [
+    "physics/s4"
+   ],
+   "essential": "Physics"
+  },
+  {
    "slug": "uk-plug",
    "title": "The UK plug in 3D",
    "about": "Open a plug, wire it safely and choose the right fuse.",
+   "topic": "Electricity",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "mains-safety",
+   "title": "Mains electricity and safety",
+   "about": "Compare a.c. with d.c., follow the National Grid and set off a fault safely.",
    "topic": "Electricity",
    "classes": [
     "physics/s4"

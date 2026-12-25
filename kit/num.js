@@ -1,7 +1,10 @@
 // Number helpers with no page code, so lab models and tests can use them too.
 export const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
 export const lcm = (a, b) => a && b ? Math.abs(a * b) / gcd(a, b) : 0;
-export const round = (x, dp = 2) => Number(Math.round(Number(x + 'e' + dp)) + 'e-' + dp) || 0;
+/** Rounds halves away from zero, as taught: round(-0.625) → -0.63. */
+export const round = (x, dp = 2) => (x < 0 ? -1 : 1) * Number(Math.round(Number(Math.abs(x) + 'e' + dp)) + 'e-' + dp) || 0;
+/** The same mixed order every time, so the right answer is not always first. */
+export const mix = (list, key) => { const h = t => { let n = 2166136261; for (const c of t) n = Math.imul(n ^ c.codePointAt(0), 16777619); n ^= n >>> 15; n = Math.imul(n, 2246822507); return (n ^ n >>> 13) >>> 0; }; return list.map(o => [h(key + '|' + o), o]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
 /** Significant figures as a number: sig(0.04567, 3) → 0.0457. */
 export const sig = (x, n = 3) => x ? Number(Number(x).toPrecision(n)) : 0;
 /** Text with a true minus sign and thousands commas: show(-1234.5) → −1,234.5. */

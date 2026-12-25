@@ -14,7 +14,7 @@ export function el(tag, props = {}, ...kids) {
   n.append(...kids.flat().filter(x => x != null));
   return n;
 }
-import {parseAnswer, matches, round} from './num.js';
+import {parseAnswer, matches, round, mix} from './num.js';
 export * from './num.js';
 
 // Older school devices have no rounded rectangles on a canvas: draw square corners there.
@@ -120,7 +120,7 @@ export async function lab(cfg) {
       cfg.refs ? el('p', {className: 'refs'}, 'Look it up: ', cfg.refs.map(([slug, name, hash]) => el('a', {href: `../${slug}/${keep}${hash ? '#' + hash : ''}`}, name))) : null, story,
       el('div', {className: 'bench'}, el('div', {}, stage), el('div', {}, panel)), el('div', {className: 'below'}))));
   let shown = {}, base = null;
-  const name = (c, v) => c.type === 'check' ? (v ? 'on' : 'off') : c.type === 'range' ? `${v}${c.unit ? ' ' + c.unit : ''}` : c.type === 'text' ? v || 'empty' : c.options.find(o => o[0] === v)?.[1] ?? v;
+  const name = (c, v) => c.type === 'check' ? (v ? 'on' : 'off') : c.type === 'range' ? `${String(v).replace('-', '−')}${c.unit ? ' ' + c.unit : ''}` : c.type === 'text' ? v || 'empty' : c.options.find(o => o[0] === v)?.[1] ?? v;
   /** One line that links the variable just moved to every result it moved. A drag counts as one change. */
   const explain = (before, was, changed) => { const now = performance.now(), key = changed.join();
     if (!base || base.key !== key || now - base.at > 1500) base = {key, S: before, out: was}; base.at = now;
@@ -217,7 +217,7 @@ function taskPanel(tasks, setup, solve) {
     const judge = v => { if (v === t.answer || (typeof t.answer === 'number' && matches(v, t.answer, t.tol))) return reply(true, t.why);
       const trap = (t.traps || []).find(([x]) => x === v || (typeof x === 'number' && matches(v, x, t.tol))); reply(false, trap ? trap[1] : t.hint); };
     const form = t.options
-      ? el('div', {className: 'seg'}, t.options.map(o => el('button', {type: 'button', className: 'quiet', onclick: () => judge(o)}, o)))
+      ? el('div', {className: 'seg'}, mix(t.options, t.q).map(o => el('button', {type: 'button', className: 'quiet', onclick: () => judge(o)}, o)))
       : (() => { const inp = el('input', {type: 'text', autocomplete: 'off', inputMode: 'text'}); inp.setAttribute('aria-label', `Your answer to question ${i + 1}`);
           return el('form', {onsubmit: e => { e.preventDefault(); let v = parseAnswer(inp.value);
             // "30%" counts as 30 when the question asks for a percentage.

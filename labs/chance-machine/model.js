@@ -6,3 +6,5 @@ export function trial(n, win, bias = 1, rand = Math.random) {
   if (win && rand() < chance(n, win, bias)) return Math.floor(rand() * win);
   return win + Math.floor(rand() * (n - win));
 }
+/** Where the share of wins usually lands after this many trials: about 19 experiments out of 20 end inside. */
+export function usual(p, trials) { const d = 2 * Math.sqrt(p * (1 - p) / trials); return [Math.max(0, p - d), Math.min(1, p + d)]; }
