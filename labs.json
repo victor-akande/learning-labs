@@ -90,6 +90,25 @@
    ]
   },
   {
+   "slug": "written-methods",
+   "title": "Written methods, step by step",
+   "about": "Multiply and divide with grids, columns and chunks. Watch every carry.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "order-of-operations",
+   "title": "Order of operations",
+   "about": "Run a calculation one step at a time and see what brackets change.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
    "slug": "ratio-bars",
    "title": "Ratio bars",
    "about": "Share an amount, or scale a recipe, with bars you can fill.",
@@ -113,6 +132,15 @@
    "slug": "chance-machine",
    "title": "Chance machine",
    "about": "Flip, roll, spin or pick thousands of times. Catch a loaded dice.",
+   "topic": "Chance and data",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "pie-charts",
+   "title": "Pie charts",
+   "about": "Turn a survey into angles, and angles back into people.",
    "topic": "Chance and data",
    "classes": [
     "maths/p7"
@@ -143,6 +171,15 @@
    "topic": "Fractions and percentages",
    "classes": [
     "maths/s3",
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "area-lab",
+   "title": "Area and perimeter",
+   "about": "Cut, slide and stretch shapes to see where each formula comes from.",
+   "topic": "Shape",
+   "classes": [
     "maths/gcse-foundation"
    ]
   },
@@ -237,6 +274,15 @@
    ]
   },
   {
+   "slug": "balancing",
+   "title": "Balancing equations",
+   "about": "Add molecules to each side until every atom matches.",
+   "topic": "Equations and reacting masses",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
    "slug": "function-machines",
    "title": "Function machines",
    "about": "Drop numbers into a machine you design. Watch them change, find the rule and plot the pairs.",
@@ -255,6 +301,33 @@
    ]
   },
   {
+   "slug": "factorising",
+   "title": "Factorising with tiles",
+   "about": "Arrange tiles into a rectangle to factorise: common factors, two squares and trinomials.",
+   "topic": "Quadratics",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "solving-quadratics",
+   "title": "Solving quadratics by factorising",
+   "about": "Two brackets multiply to zero. Find both answers and see them on the graph.",
+   "topic": "Quadratics",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "algebraic-fractions",
+   "title": "Algebraic fractions",
+   "about": "Factorise the top and the bottom, then cancel what matches.",
+   "topic": "Quadratics",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
    "slug": "rates",
    "title": "Rates of reaction",
    "about": "Change temperature, concentration, surface area and catalyst. Race two reactions on one graph.",
@@ -268,6 +341,24 @@
    "title": "Waves in 3D",
    "about": "Make transverse and longitudinal waves. Tune frequency, wavelength, amplitude and speed.",
    "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "specific-heat",
+   "title": "Specific heat capacity",
+   "about": "Heat different materials with the same energy and compare how hot they get.",
+   "topic": "Heat",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "latent-heat",
+   "title": "Latent heat and heating curves",
+   "about": "Heat ice until it is steam. See where the energy goes when the temperature stops rising.",
+   "topic": "Heat",
    "classes": [
     "physics/s4"
    ]

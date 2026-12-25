@@ -216,7 +216,9 @@ function taskPanel(tasks, setup, solve) {
     const form = t.options
       ? el('div', {className: 'seg'}, t.options.map(o => el('button', {type: 'button', className: 'quiet', onclick: () => judge(o)}, o)))
       : (() => { const inp = el('input', {type: 'text', autocomplete: 'off', inputMode: 'text'}); inp.setAttribute('aria-label', `Your answer to question ${i + 1}`);
-          return el('form', {onsubmit: e => { e.preventDefault(); const v = parseAnswer(inp.value);
+          return el('form', {onsubmit: e => { e.preventDefault(); let v = parseAnswer(inp.value);
+            // "30%" counts as 30 when the question asks for a percentage.
+            if (/%\s*$/.test(inp.value) && t.answer > 1 && /percent|per cent|%/i.test(t.q)) v = round(v * 100, 10);
             Number.isNaN(v) ? (say.className = 'poor', say.textContent = 'Type a number, a fraction like 3/8, or a percentage.') : judge(v); }}, inp, t.unit || '', el('button', {}, 'Check')); })();
     box.append(el('div', {className: 'task'}, el('p', {}, el('strong', {}, `${i + 1}. `), t.q), form, say,
       (() => { const sol = t.steps || (t.setup && t.steps !== false ? solve(t.setup) : null), list = sol ? el('ol', {className: 'steps', hidden: true}, sol.map(x => stepItem(x))) : null;
