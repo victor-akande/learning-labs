@@ -283,6 +283,24 @@
    ]
   },
   {
+   "slug": "reacting-masses",
+   "title": "Reacting masses",
+   "about": "Burn, heat and react. Predict the grams you will make.",
+   "topic": "Equations and reacting masses",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "percentage-composition",
+   "title": "Percentage composition",
+   "about": "Which fertiliser gives the most nitrogen? Find out by mass.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
    "slug": "function-machines",
    "title": "Function machines",
    "about": "Drop numbers into a machine you design. Watch them change, find the rule and plot the pairs.",
@@ -295,6 +313,25 @@
    "slug": "inequalities",
    "title": "Inequalities",
    "about": "Slide the sign and the number, see every value that works, and find out why the sign flips.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "rearranging",
+   "title": "Rearranging formulas",
+   "about": "Keep a formula balanced while you undo it one step at a time.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/p7",
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "algebra-shapes",
+   "title": "Algebra in shapes",
+   "about": "Build rectangles from algebra tiles to find perimeters, areas and missing values.",
    "topic": "Algebra",
    "classes": [
     "maths/p7"
