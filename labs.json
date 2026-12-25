@@ -70,6 +70,17 @@
    "essential": "Chemistry"
   },
   {
+   "slug": "number-explorer",
+   "title": "Number explorer",
+   "about": "Factors, multiples, primes, HCF and LCM on one living number grid.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "essential": "Maths"
+  },
+  {
    "slug": "fdp",
    "title": "Fractions, decimals and percentages",
    "about": "One amount, three ways to write it. Move one and watch the others follow.",
@@ -88,6 +99,27 @@
    "classes": [
     "maths/p7",
     "maths/gcse-foundation"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "graph-explorer",
+   "title": "Graph explorer",
+   "about": "Stretch, shift and flip any graph, from straight lines to sine waves.",
+   "topic": "Graphs",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "unit-circle",
+   "title": "Sine, cosine and tangent in 3D",
+   "about": "Turn a circle into a wave and see where sin, cos and tan come from.",
+   "topic": "Trigonometry",
+   "classes": [
+    "maths/year-9-higher"
    ],
    "essential": "Maths"
   },
@@ -226,6 +258,15 @@
    "slug": "surds",
    "title": "Surds",
    "about": "Simplify, add and rationalise roots using real squares.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "sequences",
+   "title": "Sequences",
+   "about": "Build linear, geometric and quadratic patterns and find the nth term.",
    "topic": "Algebra",
    "classes": [
     "maths/year-9-higher"
@@ -456,6 +497,26 @@
    "classes": [
     "physics/s4"
    ]
+  },
+  {
+   "slug": "em-spectrum",
+   "title": "Electromagnetic spectrum",
+   "about": "Slide from radio waves to gamma rays and see uses, dangers and sizes.",
+   "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ],
+   "essential": "Physics"
+  },
+  {
+   "slug": "physics-formulas",
+   "title": "Physics formula finder",
+   "about": "Pick a formula, rearrange it, change the units and see each step.",
+   "topic": "Physics skills",
+   "classes": [
+    "physics/s4"
+   ],
+   "essential": "Physics"
   },
   {
    "slug": "circuits",
