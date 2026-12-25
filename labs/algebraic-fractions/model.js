@@ -17,7 +17,7 @@ export function factored(n, l) {
 }
 const atom = s => /^[\dx²³]+$/.test(s) || /^\([^()]*\)[²³]?$/.test(s);
 /** One line of text for a fraction. The bottom goes in square brackets when it has several factors. */
-export function inline(A, top, B, bot) { const t = factored(A, top), b = factored(B, bot); if (b === '1') return t; const wrap = (s, sq) => /^[\dx²³]+$/.test(s) ? s : !s.includes('(') ? `(${s})` : sq && !atom(s) ? `[${s}]` : s; return `${wrap(t)} / ${wrap(b, true)}`; }
+export function inline(A, top, B, bot) { const t = factored(A, top), b = factored(B, bot); if (b === '1') return t; const wrap = (s, sq) => /^[\dx²³]+$/.test(s) ? s : !s.includes('(') ? `(${s})` : sq && !atom(s) ? `[${s}]` : s; return `${wrap(t)}/${wrap(b, true)}`; }
 export const valueOf = (n, l, x) => l.reduce((a, p) => a * (x + p), n);
 
 /** Cancels every bracket and number that is on both the top and the bottom. */
@@ -54,26 +54,26 @@ export function simplifySteps(A, top, B, bot, x) {
 }
 /** Worked solution for two fractions multiplied or divided. */
 export function pairSteps(divide, A, top, B, bot, s, u, x) {
-  const j = join(divide, A, top, B, bot, s, u), k = simplify(j.A, j.top, j.B, j.bot), one = inline(A, top, B, bot), two = inline(1, [s], 1, [u]), sign = divide ? '÷' : '×', a = at(A, top, B, bot, x), b = at(1, [s], 1, [u], x);
+  const j = join(divide, A, top, B, bot, s, u), k = simplify(j.A, j.top, j.B, j.bot), one = inline(A, top, B, bot), two = inline(1, [s], 1, [u]), sign = divide ? '÷' : '×', GAP = '\u00a0\u00a0', wrap = t => /[−/]/.test(t) ? `(${t})` : t, a = at(A, top, B, bot, x), b = at(1, [s], 1, [u], x);
   return [{do: 'Factorise every top and every bottom.', maths: `${both(A, top)}\n${both(B, bot)}`, why: `${how(A, top)} The other parts are single factors.`},
-    divide ? {do: 'Turn the second fraction upside down and multiply.', maths: `${one} ÷ ${two}\n= ${one} × ${inline(1, [u], 1, [s])}`, why: 'Dividing by a fraction is the same as multiplying by its reciprocal.'} : {do: 'Write them as one fraction. Multiply the tops and multiply the bottoms.', maths: `${one} × ${two}\n= ${inline(j.A, j.top, j.B, j.bot)}`},
+    divide ? {do: 'Turn the second fraction upside down and multiply.', maths: `${one}${GAP}÷${GAP}${two}\n= ${one}${GAP}×${GAP}${inline(1, [u], 1, [s])}`, why: 'Dividing by a fraction is the same as multiplying by its reciprocal.'} : {do: 'Write them as one fraction. Multiply the tops and multiply the bottoms.', maths: `${one}${GAP}×${GAP}${two}\n= ${inline(j.A, j.top, j.B, j.bot)}`},
     k.gone.length || k.g > 1 ? {do: `Cancel what is on both the top and the bottom${k.gone.length ? `: ${k.gone.map(p => p ? `(${name(p)})` : 'x').join(' and ')}` : ''}.`, maths: `${inline(j.A, j.top, j.B, j.bot)}\n= ${k.text}`, why: 'Any top factor can cancel with any bottom factor once they are in one fraction.'} : {do: 'Look for a factor that is on both the top and the bottom.', maths: `${k.text}`, why: 'Nothing matches, so this is the final answer.'},
     {do: 'Say which values of x are not allowed.', maths: ban(j.banned), why: divide ? 'No bottom can be 0, and the fraction you divide by cannot be 0 either.' : 'No bottom can be 0, even one that you cancelled.'},
-    test(`${a} ${sign} ${b} = ${b == null || a == null ? '' : at(j.A, j.top, j.B, j.bot, x)}`, at(k.A, k.top, k.B, k.bot, x), x, j.banned, k.text)];
+    test(`${wrap(a)} ${sign} ${wrap(b)} = ${b == null || a == null ? '' : at(j.A, j.top, j.B, j.bot, x)}`, at(k.A, k.top, k.B, k.bot, x), x, j.banned, k.text)];
 }
 
 /** Four ways to cancel terms by mistake. a and b are positive whole numbers. Values are exact fractions n/d. */
 export const SLIPS = {
-  each: {name: '(ax + b) / x', top: (a, b) => [[a === 1 ? 'x' : `${a}x`, 1], [show(b)]], bot: () => [['x', 1]], wrong: (a, b) => `${a} + ${b}`, right: (a, b) => `${a} + ${b}/x`, val: (a, b, x) => [a * x + b, x], bad: (a, b) => [a + b, 1], split: (a, b, x) => [[show(a), a], [frac(b, x), b / x]], badSplit: (a, b) => [[show(a), a], [show(b), b]],
+  each: {name: '(ax + b)/x', top: (a, b) => [[a === 1 ? 'x' : `${a}x`, 1], [show(b)]], bot: () => [['x', 1]], wrong: (a, b) => `${a} + ${b}`, right: (a, b) => `${a} + ${b}/x`, val: (a, b, x) => [a * x + b, x], bad: (a, b) => [a + b, 1], split: (a, b, x) => [[show(a), a], [frac(b, x), b / x]], badSplit: (a, b) => [[show(a), a], [show(b), b]],
     say: 'The x was crossed out of one term only. The other term was never divided by x.', rule: 'Divide every term on the top by the bottom.'},
-  part: {name: '(ax + b) / a', top: (a, b) => [[a === 1 ? 'x' : `${a}x`, 1], [show(b)]], bot: a => [[show(a), 1]], wrong: (a, b) => `x + ${b}`, right: (a, b) => `x + ${frac(b, a)}`, val: (a, b, x) => [a * x + b, a], bad: (a, b, x) => [x + b, 1], split: (a, b, x) => [[show(x), x], [frac(b, a), b / a]], badSplit: (a, b, x) => [[show(x), x], [show(b), b]],
+  part: {name: '(ax + b)/a', top: (a, b) => [[a === 1 ? 'x' : `${a}x`, 1], [show(b)]], bot: a => [[show(a), 1]], wrong: (a, b) => `x + ${b}`, right: (a, b) => `x + ${frac(b, a)}`, val: (a, b, x) => [a * x + b, a], bad: (a, b, x) => [x + b, 1], split: (a, b, x) => [[show(x), x], [frac(b, a), b / a]], badSplit: (a, b, x) => [[show(x), x], [show(b), b]],
     say: 'Only the first term was divided. The second term has to be shared out as well.', rule: 'Divide every term on the top by the bottom.'},
-  both: {name: '(x + a) / (x + b)', top: a => [['x', 1], [show(a)]], bot: (a, b) => [['x', 1], [show(b)]], wrong: (a, b) => frac(a, b), right: (a, b) => a === b ? '1' : `(x + ${a}) / (x + ${b})`, val: (a, b, x) => [x + a, x + b], bad: (a, b) => [a, b], split: null, badSplit: null,
+  both: {name: '(x + a)/(x + b)', top: a => [['x', 1], [show(a)]], bot: (a, b) => [['x', 1], [show(b)]], wrong: (a, b) => frac(a, b), right: (a, b) => a === b ? '1' : `(x + ${a})/(x + ${b})`, val: (a, b, x) => [x + a, x + b], bad: (a, b) => [a, b], split: null, badSplit: null,
     say: 'Here x is a term, joined on by adding. Only something that multiplies the whole top and the whole bottom can cancel.', rule: 'The top and the bottom are single brackets, and they do not match. Nothing cancels.'},
-  square: {name: '(x² + a) / (x² + b)', top: a => [['x²', 1], [show(a)]], bot: (a, b) => [['x²', 1], [show(b)]], wrong: (a, b) => frac(a, b), right: (a, b) => a === b ? '1' : `(x² + ${a}) / (x² + ${b})`, val: (a, b, x) => [x * x + a, x * x + b], bad: (a, b) => [a, b], split: null, badSplit: null,
+  square: {name: '(x² + a)/(x² + b)', top: a => [['x²', 1], [show(a)]], bot: (a, b) => [['x²', 1], [show(b)]], wrong: (a, b) => frac(a, b), right: (a, b) => a === b ? '1' : `(x² + ${a})/(x² + ${b})`, val: (a, b, x) => [x * x + a, x * x + b], bad: (a, b) => [a, b], split: null, badSplit: null,
     say: 'Here x² is a term, joined on by adding. Only something that multiplies the whole top and the whole bottom can cancel.', rule: 'Neither the top nor the bottom factorises, so nothing cancels.'}};
 export const line = parts => parts.map(p => p[0]).join(' + ');
-export const slipText = (id, a, b) => { const s = SLIPS[id], t = line(s.top(a, b)), d = line(s.bot(a, b)); return `(${t}) / ${d.includes(' ') ? `(${d})` : d}`; };
+export const slipText = (id, a, b) => { const s = SLIPS[id], t = line(s.top(a, b)), d = line(s.bot(a, b)); return `(${t})/${d.includes(' ') ? `(${d})` : d}`; };
 export function slipValues(id, a, b, x) { const s = SLIPS[id], v = s.val(a, b, x), w = s.bad(a, b, x); return {right: v[0] / v[1], wrong: w[0] / w[1], rightText: frac(...v), wrongText: frac(...w), top: v[0], bottom: v[1], same: v[0] * w[1] === w[0] * v[1]}; }
 /** Why the slip is wrong, shown with one value of x, then done properly. */
 export function slipSteps(id, a, b, x) {

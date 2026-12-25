@@ -59,7 +59,7 @@ const sliders = FORMULAS.flatMap(f => Object.entries(f.vars).map(([x, v]) => ({i
 const ON = (f, to, o = {}) => ({f, ['to_' + f]: to, ...Object.fromEntries(Object.entries(o).map(([q, v]) => [`${f}_${q}`, v]))});
 lab({title: 'Rearranging formulas', level: 'P7 and S3 Maths · changing the subject',
   lead: 'Pick a formula and a letter. Undo what was done to that letter, one step at a time, until it is alone.',
-  cover: {set: ON('line', 'x'), click: ['Undo every step'], wait: 3600}, refs: [['function-machines', 'Function machines'], ['inequalities', 'Inequalities']],
+  cover: {set: ON('line', 'x'), click: ['Subtract c from both sides'], wait: 1600}, refs: [['function-machines', 'Function machines'], ['inequalities', 'Inequalities']],
   classStart: {'maths/s3': {f: 'speed'}},
   controls: [{id: 'f', type: 'choice', label: 'Formula', value: 'line', options: FORMULAS.map(f => [f.id, `${f.sub} = ${f.full}  (${f.use})`])}, ...letters, ...sliders,
     {id: 'nums', type: 'check', label: 'Show what each side is worth', value: true}, {id: 'speed', type: 'choice', label: 'Animation speed', value: 'normal', options: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]}],
