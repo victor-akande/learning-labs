@@ -1,0 +1,9 @@
+[
+ {"slug": "ratio-bars", "title": "Ratio bars", "subject": "Maths", "level": "Ratio and proportion", "about": "Share an amount, or scale a recipe, with bars you can fill."},
+ {"slug": "chance-machine", "title": "Chance machine", "subject": "Maths", "level": "P7", "about": "Flip, roll, spin or pick thousands of times. Catch a loaded dice."},
+ {"slug": "histograms", "title": "Histograms: area is frequency", "subject": "Maths", "level": "Year 9 Higher", "about": "Drag a class boundary and see why height is not enough."},
+ {"slug": "tree-diagrams", "title": "Tree diagrams", "subject": "Maths", "level": "Year 9 Higher", "about": "Draw counters with or without putting them back, then add a condition."},
+ {"slug": "flame-tests", "title": "Flame tests in 3D", "subject": "Chemistry", "level": "S3", "about": "Identify metal ions on a 3D bench, or spoil the test on purpose."},
+ {"slug": "gas-tests", "title": "Make, collect and test gases", "subject": "Chemistry", "level": "S3", "about": "Make a gas, choose how to catch it, then prove what it is."},
+ {"slug": "apparatus", "title": "Lab apparatus in 3D", "subject": "Chemistry", "level": "S3", "about": "Turn and fill twelve pieces of kit, then take the quiz."}
+]

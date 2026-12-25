@@ -1,0 +1,1 @@
+{"name":"learning-labs","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","browser":"node tests/browser.mjs","private-check":"node scripts/check-public.mjs"}}

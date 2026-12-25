@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning labs</title>
+<meta name="description" content="Interactive maths and chemistry labs. Change the variables, predict what happens and test it.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="kit/kit.css">
+</head>
+<body>
+<main class="wrap">
+<h1>Learning labs</h1>
+<p class="lead">Change a variable, predict what will happen, then test it. Nothing to install and no sign-in. Nothing you do here is sent anywhere.</p>
+<div id="shelves"></div>
+<noscript>These labs need JavaScript to run.</noscript>
+</main>
+<script type="module">
+import {el} from './kit/kit.js';
+const labs = await (await fetch('labs.json')).json(), box = document.getElementById('shelves');
+for (const s of [...new Set(labs.map(l => l.subject))]) box.append(el('h2', {}, s), el('ul', {className: 'shelf'}, labs.filter(l => l.subject === s).map(l =>
+  el('li', {}, el('a', {href: `labs/${l.slug}/`}, el('img', {src: `labs/${l.slug}/cover.jpg`, alt: '', loading: 'lazy', width: 640, height: 400}), el('div', {}, el('small', {}, l.level), el('strong', {}, l.title), el('p', {}, l.about)))))));
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

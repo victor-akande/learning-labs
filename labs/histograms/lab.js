@@ -1,0 +1,41 @@
+import {lab, canvas, text, axes, ticks, C, round} from '../../kit/kit.js';
+import {bars, between, median} from './model.js';
+const E = ['e0', 'e1', 'e2', 'e3', 'e4'], F = ['f1', 'f2', 'f3', 'f4'], get = S => bars(E.map(k => S[k]), F.map(k => S[k]));
+let cv, drag = null, geo;
+const r2 = i => [(.5 + i * .7548776662) % 1, (.5 + i * .5698402910) % 1];
+function draw(ctx, w, h, S) { const bs = get(S), dens = S.axis === 'fd', H = b => dens ? b.fd : b.f, yt = ticks(Math.max(...bs.map(H), .1) * 1.12), y1 = yt.at(-1) + (yt[1] || 1), box = {l: 52, r: w - 20, t: 40, b: h - 50};
+  const {sx, sy} = axes(ctx, box, {x0: S.e0, x1: S.e4, y1, xt: [], yt, xl: 'Value (class boundaries marked)', yl: dens ? 'Frequency density' : 'Frequency (the wrong axis for unequal classes)'}); geo = {sx, box};
+  bs.forEach((b, i) => { const x = sx(b.lo), bw = sx(b.hi) - x, y = sy(H(b)), bh = box.b - y; ctx.fillStyle = dens ? C.blueSoft : C.orangeSoft; ctx.fillRect(x, y, bw, bh);
+    if (S.strip) { const a = Math.max(b.lo, S.lo), z = Math.min(b.hi, S.hi); if (z > a) { ctx.fillStyle = dens ? '#f5c9a0' : '#f1b79b'; ctx.fillRect(sx(a), y, sx(z) - sx(a), bh); } }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.strokeRect(x, y, bw, bh);
+    if (S.dots) { ctx.fillStyle = dens ? C.blue : C.orange; for (let k = 0; k < b.f; k++) { const [u, v] = r2(k + 1); ctx.beginPath(); ctx.arc(x + 4 + u * Math.max(0, bw - 8), y + 4 + v * Math.max(0, bh - 8), 2.6, 0, 7); ctx.fill(); } }
+    if (bw > 26) text(ctx, String(round(H(b))), x + bw / 2, y - 8, {bold: 1, align: 'center'}); });
+  let lx = -99; E.forEach((k, i) => { const x = sx(S[k]); if (x - lx > 22 || i === 4) text(ctx, String(S[k]), x, box.b + 20, {size: 13, align: 'center'}); lx = x;
+    if (i && i < 4) { ctx.fillStyle = drag === i ? C.orange : '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, box.b, 9, 0, 7); ctx.fill(); ctx.stroke(); } }); }
+const cls = b => `${b.lo}–${b.hi}`;
+lab({title: 'Histograms: area is frequency', level: 'Year 9 Higher Maths · histograms', paper: 'jotter',
+  lead: 'Each dot is one person. Drag a class boundary and the number of people stays the same, so the bar has to change height to keep the same area.',
+  controls: [
+    {id: 'axis', type: 'choice', label: 'Height of each bar shows', value: 'fd', options: [['fd', 'Frequency density'], ['f', 'Plain frequency']], help: 'Try plain frequency to see why it misleads.'},
+    {id: 'f1', type: 'range', label: 'Frequency, class 1', min: 0, max: 80, value: 12}, {id: 'f2', type: 'range', label: 'Frequency, class 2', min: 0, max: 80, value: 18}, {id: 'f3', type: 'range', label: 'Frequency, class 3', min: 0, max: 80, value: 30}, {id: 'f4', type: 'range', label: 'Frequency, class 4', min: 0, max: 80, value: 15},
+    {id: 'e0', type: 'range', label: 'Start of class 1', min: 0, max: 40, value: 10}, {id: 'e1', type: 'range', label: 'Class 1 ends', min: 1, max: 97, value: 20}, {id: 'e2', type: 'range', label: 'Class 2 ends', min: 2, max: 98, value: 30}, {id: 'e3', type: 'range', label: 'Class 3 ends', min: 3, max: 99, value: 50}, {id: 'e4', type: 'range', label: 'Class 4 ends', min: 4, max: 100, value: 80},
+    {id: 'dots', type: 'check', label: 'Show each person as a dot', value: true}, {id: 'strip', type: 'check', label: 'Estimate part of the data', value: false},
+    {id: 'lo', type: 'range', label: 'From', min: 0, max: 99, value: 35, showIf: S => S.strip}, {id: 'hi', type: 'range', label: 'To', min: 1, max: 100, value: 45, showIf: S => S.strip}],
+  presets: [['Club members’ ages', {}], ['Equal widths', {e0: 0, e1: 10, e2: 20, e3: 30, e4: 40, f1: 8, f2: 22, f3: 16, f4: 6}], ['One very wide class', {e0: 0, e1: 5, e2: 10, e3: 20, e4: 80, f1: 20, f2: 30, f3: 24, f4: 36}], ['Members aged 35 to 45', {strip: true}]],
+  fix(S, was) { const moved = E.findIndex(k => S[k] !== was[k]); if (moved < 0) return; const one = E.filter(k => S[k] !== was[k]).length === 1;
+    if (one) { for (let i = moved + 1; i < 5; i++) S[E[i]] = Math.max(S[E[i]], S[E[i - 1]] + 1); for (let i = moved - 1; i >= 0; i--) S[E[i]] = Math.min(S[E[i]], S[E[i + 1]] - 1); } 
+    for (let i = 1; i < 5; i++) S[E[i]] = Math.max(S[E[i]], S[E[i - 1]] + 1); if (S.hi <= S.lo) S.hi = Math.min(100, S.lo + 1); },
+  start(api) { const {S} = api; cv = canvas(api.view, w => w < 500 ? 340 : 420, (c, w, h) => draw(c, w, h, S), 'Histogram with four classes and draggable boundaries'); const c = cv.c;
+    c.addEventListener('pointerdown', e => { if (!geo || Math.abs(e.offsetY - geo.box.b) > 30) return; const d = [1, 2, 3].map(i => Math.abs(geo.sx(S[E[i]]) - e.offsetX)), i = d.indexOf(Math.min(...d)); if (d[i] < 28) { drag = i + 1; c.setPointerCapture(e.pointerId); e.preventDefault(); cv.redraw(); } });
+    c.addEventListener('touchstart', e => { const r = c.getBoundingClientRect(); if (geo && Math.abs(e.touches[0].clientY - r.top - geo.box.b) < 30) e.preventDefault(); }, {passive: false});
+    c.addEventListener('pointermove', e => { if (drag == null) return; const {box} = geo, v = S.e0 + (e.offsetX - box.l) / (box.r - box.l) * (S.e4 - S.e0); api.set({[E[drag]]: Math.max(S[E[drag - 1]] + 1, Math.min(S[E[drag + 1]] - 1, Math.round(v)))}); });
+    const up = () => { drag = null; cv.redraw(); }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); },
+  update(api) { const {S} = api, bs = get(S), total = bs.reduce((s, b) => s + b.f, 0); cv.redraw(); const tall = bs.reduce((a, b) => b.fd > a.fd ? b : a), most = bs.reduce((a, b) => b.f > a.f ? b : a);
+    api.readouts({'Total frequency': total, 'Tallest bar': cls(S.axis === 'fd' ? tall : most), 'Most people': cls(most)});
+    api.status(S.axis === 'f' ? 'Plain frequency makes wide classes look far too important. Compare how crowded the dots are in each bar.' : S.strip ? `Shaded: values from ${S.lo} to ${S.hi}. Estimate how many people are in it, then check the working.` : tall !== most ? `The tallest bar is ${cls(tall)}, but ${cls(most)} holds the most people. Compare areas, not heights.` : 'Drag the round handles under the bars. Watch the dots spread out as a class gets wider.'); },
+  working(S) { const bs = get(S), m = median(bs); return ['Frequency density = frequency ÷ class width', ...bs.map(b => `${cls(b)}: ${b.f} ÷ ${b.width} = ${round(b.fd)}`), ...(S.strip ? [`From ${S.lo} to ${S.hi}: add frequency density × width for each part = about ${round(between(bs, S.lo, S.hi), 1)}`] : []), ...(Number.isFinite(m) ? [`Estimated median: halfway through the total area, at about ${round(m, 1)}`] : [])]; },
+  tasks: [
+    {q: 'A class from 20 to 35 has frequency 45. What is its frequency density?', answer: 3, traps: [[45, 'That is the frequency. Divide it by the class width.'], [1.29, 'You divided by 35. Divide by the width, 35 − 20.'], [1 / 3, 'That is width ÷ frequency. Turn it round.'], [675, 'You multiplied. Frequency density is frequency ÷ width.']], tol: .01, hint: 'Find the class width first.', why: 'The width is 15, and 45 ÷ 15 = 3.'},
+    {q: 'A class keeps 24 people, but you make it twice as wide. What happens to its bar?', options: ['Twice as tall', 'Same height', 'Half as tall'], answer: 'Half as tall', traps: [['Same height', 'Same height and double width would double the area, which would mean 48 people.'], ['Twice as tall', 'That would make the area four times as big.']], hint: 'The area has to stay at 24.', why: 'The area is fixed at 24, so double width needs half the height.', setup: {e0: 0, e1: 10, e2: 20, e3: 60, e4: 80, f2: 24}},
+    {q: 'In the club, about how many members are aged 40 to 60?', answer: 20, traps: [[30, 'Two bars are involved. 40–50 and 50–60 have different heights.'], [45, 'That counts both whole classes. You only want part of each.'], [10, 'Take 1.5 × 10 for the first part, then add the second part.'], [15, 'That is only 40 to 50. Add 50 to 60 as well.'], [22.5, 'Halving both classes does not work here: 50–60 is one third of its class.']], hint: 'Do it in two parts: 40 to 50, then 50 to 60.', why: '1.5 × 10 = 15 and 0.5 × 10 = 5, so about 20.', setup: {strip: true, lo: 40, hi: 60}}],
+  runs: {columns: ['Boundaries', 'Frequencies', 'Densities'], take: ({S}) => { const b = get(S); return [E.map(k => S[k]).join(', '), b.map(x => x.f).join(', '), b.map(x => round(x.fd)).join(', ')]; }}});

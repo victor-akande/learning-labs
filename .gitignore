@@ -1,0 +1,9 @@
+node_modules/
+shots/
+*.ppt
+*.pptx
+*.potx
+*.doc
+*.docx
+*.pdf
+.DS_Store
