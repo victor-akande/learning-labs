@@ -17,6 +17,9 @@ export function el(tag, props = {}, ...kids) {
 import {parseAnswer, matches, round} from './num.js';
 export * from './num.js';
 
+// Older school devices have no rounded rectangles on a canvas: draw square corners there.
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+
 /** Canvas that follows its container and the screen's pixel density. */
 export function canvas(parent, height, draw, label) {
   const c = el('canvas', {role: 'img'}); c.setAttribute('aria-label', label); parent.append(c);

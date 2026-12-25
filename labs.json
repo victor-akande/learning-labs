@@ -59,6 +59,17 @@
    "essential": "Chemistry"
   },
   {
+   "slug": "particles",
+   "title": "Particles in 3D",
+   "about": "Heat and cool a substance and watch its particles as a solid, liquid, gas or solution.",
+   "topic": "Solutions",
+   "classes": [
+    "chemistry/s3",
+    "physics/s4"
+   ],
+   "essential": "Chemistry"
+  },
+  {
    "slug": "fdp",
    "title": "Fractions, decimals and percentages",
    "about": "One amount, three ways to write it. Move one and watch the others follow.",
@@ -165,6 +176,16 @@
    ]
   },
   {
+   "slug": "quadratics",
+   "title": "Quadratics",
+   "about": "Roots, turning points, completing the square and the formula on one curve.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ]
+  },
+  {
    "slug": "percentages",
    "title": "Percentage change",
    "about": "Increase, decrease, work backwards and watch interest grow.",
@@ -178,6 +199,15 @@
    "slug": "area-lab",
    "title": "Area and perimeter",
    "about": "Cut, slide and stretch shapes to see where each formula comes from.",
+   "topic": "Shape",
+   "classes": [
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "transformations",
+   "title": "Transformations",
+   "about": "Reflect, translate, rotate and enlarge a shape on a grid.",
    "topic": "Shape",
    "classes": [
     "maths/gcse-foundation"
@@ -223,6 +253,15 @@
    "slug": "tree-diagrams",
    "title": "Tree diagrams",
    "about": "Draw counters with or without putting them back, then add a condition.",
+   "topic": "Statistics and probability",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "venn-diagrams",
+   "title": "Venn diagrams",
+   "about": "Sort a year group into sets, then ask “given that…”.",
    "topic": "Statistics and probability",
    "classes": [
     "maths/year-9-higher"
@@ -378,6 +417,24 @@
    "title": "Waves in 3D",
    "about": "Make transverse and longitudinal waves. Tune frequency, wavelength, amplitude and speed.",
    "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "ripple-tank",
+   "title": "Ripple tank",
+   "about": "Dip, measure and slow down water waves in a virtual tank.",
+   "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "uk-plug",
+   "title": "The UK plug in 3D",
+   "about": "Open a plug, wire it safely and choose the right fuse.",
+   "topic": "Electricity",
    "classes": [
     "physics/s4"
    ]

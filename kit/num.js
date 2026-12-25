@@ -13,7 +13,7 @@ export const money = x => `${x < 0 ? '−' : ''}£${Number.isInteger(round(x)) ?
 export const frac = (n, d) => { if (!n) return '0'; const g = gcd(n, d) || 1, a = Math.abs(n / g), b = Math.abs(d / g); return (n * d < 0 ? '−' : '') + (b === 1 ? a : `${a}/${b}`); };
 /** Reads 3/8, 0.375, 37.5%, £30, −4 and numbers with a unit. Returns NaN when unreadable. */
 export function parseAnswer(t) {
-  const s = String(t).replace(/[−–]/g, '-').replace(/[£,\s]/g, '').replace(/(cm³|cm3|m³|m3|cm²|cm2|m²|m2|mol\/l|moll⁻¹|km\/h|m\/s|mph|mol|sweets|litres?|hours?|days?|km|kg|cm|mm|ml|m|g|l|p|°c|°)$/i, '');
+  const s = String(t).replace(/[−–]/g, '-').replace(/[£,\s]/g, '').replace(/(cm³|cm3|m³|m3|cm²|cm2|m²|m2|mol\/l|moll⁻¹|km\/h|cm\/s|m\/s|joules?|watts?|amps?|volts?|ohms?|hertz|hz|seconds?|minutes?|mph|mol|sweets|litres?|hours?|days?|km|kg|cm|mm|ml|m|g|l|p|°c|°|j|w|a|v|ω|Ω|s)$/i, '');
   let m = s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/); if (m) return m[1] / m[2];
   m = s.match(/^(-?\d*\.?\d+)%$/); if (m) return m[1] / 100;
   return /^-?\d*\.?\d+$/.test(s) ? Number(s) : NaN;
