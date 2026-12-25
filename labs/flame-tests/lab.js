@@ -43,7 +43,7 @@ async function hold(api) { if (!on) { api.status('There is nothing on the loop. 
   api.seen = o.clear ? o.word : 'unclear'; api.status(o.why === 'air' ? 'The yellow safety flame hides the colour. Open the air hole to get a hot blue flame, then try again.' : o.why === 'dirty' ? `The colours are mixed: ${o.words.join(' and ')}. The loop was not cleaned after the last test, so this result cannot be trusted.` : `The flame turns ${o.word}. ${api.S.sample === 'mystery' ? 'Which metal ion could it be?' : `The ${IONS[on].name} ions give the colour, not the ${api.S.salt} ions.`}`);
   const run = ++api.run; setTimeout(() => { if (api.run === run && !busy) { heat = 0; place = 'rest'; } }, 9000); }
 const label = k => k === 'red' ? 'lithium or strontium' : IONS[k].name;
-lab({title: 'Flame tests in 3D', level: 'S3 Chemistry · chemical analysis',
+lab({cover: {set: {metal: 'Cu'}, click: ['2. Dip in the sample', '3. Hold in the flame'], wait: 2600}, title: 'Flame tests in 3D', level: 'S3 Chemistry · chemical analysis',
   lead: 'Clean the loop, dip it in a sample and hold it in the flame. Then try to spoil the test, to see why each step matters. Drag the bench to look around.',
   controls: [
     {id: 'sample', type: 'choice', label: 'Sample', value: 'known', options: [['known', 'I choose it'], ['mystery', 'Mystery sample']]},

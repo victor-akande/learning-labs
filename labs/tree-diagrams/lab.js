@@ -18,7 +18,7 @@ function draw(ctx, w, h, S) { const t = T(S), narrow = w < 560, x0 = 26, x1 = na
   if (base) for (const p of t.paths) { if (!p.n || !kept(S, p.id)) continue; const pw = p.n / base * (w - 24), hit = EVENTS[S.event][1](p.id); ctx.fillStyle = hit ? C.amber : '#dbe3ed'; ctx.fillRect(x, yb, pw - 2, 40); if (pw > 34) text(ctx, p.id, x + pw / 2 - 1, yb + 21, {bold: 1, align: 'center', base: 'middle'}); x += pw; } }
 function show(api) { const {S} = api, hits = Object.keys(count).filter(k => kept(S, k)), base = hits.reduce((s, k) => s + count[k], 0), yes = hits.filter(k => EVENTS[S.event][1](k)).reduce((s, k) => s + count[k], 0); cv.redraw();
   api.readouts({'Pairs drawn': total.toLocaleString('en-GB'), ...(S.given !== 'none' ? {'Pairs that fit the condition': base.toLocaleString('en-GB')} : {}), 'Pairs you want': yes.toLocaleString('en-GB'), 'Share in your experiment': base ? round(yes / base, 3) : '–'}); }
-lab({title: 'Tree diagrams', level: 'Year 9 Higher Maths · conditional probability', paper: 'jotter',
+lab({cover: {click: ['Draw 5,000 pairs']}, title: 'Tree diagrams', level: 'Year 9 Higher Maths · conditional probability', paper: 'jotter',
   lead: 'Two counters come out of a bag. Choose whether the first goes back, watch the fractions change, then check your answer against thousands of draws.',
   controls: [
     {id: 'a', type: 'range', label: 'Orange counters', min: 1, max: 12, value: 6}, {id: 'b', type: 'range', label: 'Blue counters', min: 1, max: 12, value: 4},

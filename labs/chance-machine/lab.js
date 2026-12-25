@@ -32,7 +32,7 @@ function draw(ctx, w, h, S) { const n = size(S), r = 48; device(ctx, S, 74, 70, 
   const high = p > .85; text(ctx, `should happen: ${round(p, 3)}`, box.r - 6, sy(p) + (high ? 18 : -8), {size: 14, bold: 1, align: 'right'});
   if (hover != null && pts.length && hover > box.l && hover < box.r) { const v = (hover - box.l) / (box.r - box.l) * far, q = pts.reduce((a, b) => Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a), x = sx(q[0]); ctx.strokeStyle = C.mute; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, box.t); ctx.lineTo(x, box.b); ctx.stroke(); ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(x, sy(q[1]), 5, 0, 7); ctx.fill(); text(ctx, `after ${q[0]}: ${round(q[1], 3)}`, x + (x > w / 2 ? -8 : 8), box.t + 16, {size: 14, bold: 1, align: x > w / 2 ? 'right' : 'left'}); }
 }
-lab({title: 'Chance machine', level: 'P7 Maths · probability and experiments', paper: 'jotter',
+lab({cover: {click: ['1,000'], wait: 2600}, title: 'Chance machine', level: 'P7 Maths · probability and experiments', paper: 'jotter',
   lead: 'Probability says what should happen. An experiment shows what did happen. Run a few trials, then thousands, and watch how the two compare.',
   controls: [
     {id: 'kind', type: 'choice', label: 'What are you using?', value: 'coin', options: [['coin', 'Coin'], ['dice', 'Dice'], ['spinner', 'Spinner'], ['bag', 'Bag of counters']]},

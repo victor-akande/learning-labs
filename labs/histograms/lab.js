@@ -10,7 +10,7 @@ function draw(ctx, w, h, S) { const bs = get(S), dens = S.axis === 'fd', H = b =
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.strokeRect(x, y, bw, bh);
     if (S.dots) { ctx.fillStyle = dens ? C.blue : C.orange; for (let k = 0; k < b.f; k++) { const [u, v] = r2(k + 1); ctx.beginPath(); ctx.arc(x + 4 + u * Math.max(0, bw - 8), y + 4 + v * Math.max(0, bh - 8), 2.6, 0, 7); ctx.fill(); } }
     if (bw > 26) text(ctx, String(round(H(b))), x + bw / 2, y - 8, {bold: 1, align: 'center'}); });
-  let lx = -99; E.forEach((k, i) => { const x = sx(S[k]); if (x - lx > 22 || i === 4) text(ctx, String(S[k]), x, box.b + 20, {size: 13, align: 'center'}); lx = x;
+  let lx = -99; E.forEach((k, i) => { const x = sx(S[k]); if (i === 4 || (x - lx > 26 && sx(S.e4) - x > 30)) { text(ctx, String(S[k]), x, box.b + 20, {size: 13, align: 'center'}); lx = x; }
     if (i && i < 4) { ctx.fillStyle = drag === i ? C.orange : '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, box.b, 9, 0, 7); ctx.fill(); ctx.stroke(); } }); }
 const cls = b => `${b.lo}–${b.hi}`;
 lab({title: 'Histograms: area is frequency', level: 'Year 9 Higher Maths · histograms', paper: 'jotter',

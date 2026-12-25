@@ -1,0 +1,152 @@
+import {lab, canvas, plane, draggable, handle, tag, text, animate, calm, C, show} from '../../kit/kit.js';
+import {near, equations, solve, plan, swap, working, firstMove, lin, num, val, full, slope} from './model.js';
+
+let cv, P, prog = 0, goal = 0, sweep = 0, stop = null, pin = null, btn = {}, spots = {};
+const ease = t => t * t * (3 - 2 * t), part = i => ease(Math.max(0, Math.min(1, prog - i))), small = w => w < 520;
+const COL = {a: C.blue, b: C.orange}, SOFT = {a: C.blueSoft, b: C.orangeSoft}, NAME = {a: 'x', b: 'y'};
+const wide = (ctx, s, size, bold) => { ctx.font = `${bold ? 700 : 400} ${size}px Lexend, Verdana, sans-serif`; return ctx.measureText(s).width; };
+
+/* ---------- graph ---------- */
+const roomy = v => { const p = 10 ** Math.floor(Math.log10(v)); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map(m => m * p).find(m => m >= v); };
+function frame(S) { // how far the axes go
+  if (S.zoom !== 'fit') { const r = S.zoom === 'far' ? 20 : 10; return {x0: -r, x1: r, y0: -r, y1: r, even: true}; }
+  const [e, f] = equations(S), s = solve(e, f), one = s.kind === 'one', x = one ? num(s.x) : 6, y = one ? num(s.y) : Math.max(...[e, f].map(z => z.b ? Math.abs(z.c / z.b) : 0)), X = roomy(Math.max(4, Math.abs(x) * 1.7)), Y = roomy(Math.max(4, Math.abs(y) * 1.7));
+  return {x0: x < 0 ? -X : -.13 * X, x1: X, y0: y < 0 ? -Y : -.1 * Y, y1: Y};
+}
+const holds = (e, x, y) => Math.abs(e.a * x + e.b * y - e.c) < 1e-9;
+function graph(ctx, w, h, S) {
+  const F = frame(S), k = F.even ? Math.max(1, w / h) : 1, box = {l: 14, t: 14, r: w - 14, b: h - 14}; P = plane(ctx, box, {...F, x0: F.x0 * k, x1: F.x1 * k});
+  const E = equations(S), sol = solve(...E), {sx, sy} = P, x0 = F.x0 * k, x1 = F.x1 * k, inside = (x, y) => x >= x0 && x <= x1 && y >= F.y0 && y <= F.y1;
+  const ends = e => { const pts = []; if (e.b) for (const x of [x0, x1]) { const y = (e.c - e.a * x) / e.b; if (y >= F.y0 && y <= F.y1) pts.push([x, y]); } if (e.a) for (const y of [F.y0, F.y1]) { const x = (e.c - e.b * y) / e.a; if (x >= x0 && x <= x1) pts.push([x, y]); }
+    let best = null; for (const p of pts) for (const q of pts) { const d = Math.hypot(sx(p[0]) - sx(q[0]), sy(p[1]) - sy(q[1])); if (!best || d > best.d) best = {d, p, q}; } return best && best.d > 30 ? [best.p, best.q].map(([x, y]) => [sx(x), sy(y)]) : null; };
+  const stroke = (a, b, color, width, dash = []) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.setLineDash([]); };
+  const L = E.map(ends), color = [C.blue, C.orange]; L.forEach((q, i) => q && stroke(...q, color[i], 3.5, sol.kind === 'same' && i ? [12, 12] : []));
+  const seen = sol.kind === 'one' && inside(num(sol.x), num(sol.y)), at = seen ? [sx(num(sol.x)), sy(num(sol.y))] : null;
+  if (sweep && at) { const p = plan(...E, S.kill); if (!p.direct) { const A = p.M[p.first], B = p.M[1 - p.first], s = (p.op === 'add' ? 1 : -1) * ease(sweep), q = ends({a: A.a + s * B.a, b: A.b + s * B.b, c: A.c + s * B.c}); if (q) stroke(...q, C.ok, 4, [9, 7]); } }
+  if (at) { const g = [sx(0), sy(0)]; stroke(at, [at[0], Math.max(14, Math.min(h - 14, g[1]))], C.mute, 1.5, [3, 5]); stroke(at, [Math.max(14, Math.min(w - 14, g[0])), at[1]], C.mute, 1.5, [3, 5]); }
+  // labels go where they are clear of each other, the crossing and the test point
+  const names = E.map((e, i) => `(${i + 1})  ${e.shown}`), size = small(w) ? 13 : 15, half = names.map(n => wide(ctx, n, size, 1) / 2 + 8), busy = [at, S.test ? [sx(S.px), sy(S.py)] : null].filter(Boolean), put = i => L[i] ? [.08, .18, .3, .7, .82, .92].map(t => [L[i][0][0] + t * (L[i][1][0] - L[i][0][0]), L[i][0][1] + t * (L[i][1][1] - L[i][0][1])]).map(([x, y]) => [Math.max(half[i] + 2, Math.min(w - half[i] - 2, x)), Math.max(24, Math.min(h - 24, y))]) : [null];
+  let best = null; for (const a of put(0)) for (const b of put(1)) { const gap = (p, q, k) => p && q ? Math.max(Math.abs(p[1] - q[1]) / 26, Math.abs(p[0] - q[0]) / k) : 9, score = Math.min(gap(a, b, half[0] + half[1]) * 1.2, ...busy.flatMap(z => [gap(a, z, half[0] + 40), gap(b, z, half[1] + 40)]), 3); if (!best || score > best.score) best = {score, a, b}; }
+  [best.a, best.b].forEach((p, i) => p && (i === 0 || best.score > .85) && tag(ctx, names[i], ...p, {size, color: color[i]}));
+  spots = {at, L};
+  const tp = S.test ? [sx(S.px), sy(S.py)] : null; if (at) { handle(ctx, ...at, C.ink, 8); const s = `(${near(num(sol.x))}, ${near(num(sol.y))})`, k = wide(ctx, s, 14, 1) / 2 + 18; const spot = [[k, 20], [k, -18], [-k, 20], [-k, -18]].map(([a, b], i) => [at[0] + a, at[1] + b, i]).filter(q => q[0] > k && q[0] < w - k && q[1] > 14 && q[1] < h - 14).map(q => [...q, tp ? Math.min(90, Math.hypot(q[0] - tp[0], (q[1] - tp[1]) * 2)) - q[2] : -q[2]]).sort((a, b) => b[3] - a[3])[0]; tag(ctx, s, spot[0], spot[1]); }
+  if (tp) { const p = tp; handle(ctx, ...p, C.ok, 8); if (!at || Math.hypot(p[0] - at[0], p[1] - at[1]) > 34) tag(ctx, E.map((e, i) => `(${i + 1}) ${holds(e, S.px, S.py) ? '✓' : '✗'}`).join('  '), p[0], p[1] + (p[1] < 40 || (at && p[1] > at[1] && p[1] < h - 40) ? 25 : -24), {size: 13, color: C.ok}); }
+}
+
+/* ---------- elimination with tiles ---------- */
+const elimStages = S => { const p = plan(...equations(S), S.kill); return ['given', ...(p.direct ? [] : p.k[0] * p.k[1] > 1 ? ['multiply', 'cancel'] : ['cancel']), 'answer']; };
+function tiles(ctx, w, h, S) {
+  const E = equations(S), p = plan(...E, S.kill), st = elimStages(S), at = n => { const i = st.indexOf(n); return i < 0 ? 0 : part(i - 1); }, grow = at('multiply'), cut = at('cancel'), done = at('answer'), sm = small(w), l = 14, chip = sm ? 62 : 92, gap = 30, room = w - l - 14 - chip - 34 - gap;
+  const most = t => Math.max(1, ...(p.direct ? E : [...E, ...p.M]).map(z => Math.abs(z[t]))), over = p.direct ? 0 : Math.abs(p.coef), max = {a: most('a'), b: most('b')}; if (!p.direct) max[p.o] = Math.max(max[p.o], over); const tw = Math.min(40, room / (max.a + max.b)), th = 28, X = {a: l, b: l + max.a * tw + gap}, pitch = 76, top = 12;
+  const totalX = X.b + max.b * tw + 30, line = (e, t = 1) => `${lin([[e.a, 'x'], [e.b, 'y']])} = ${val(e.c)}`;
+  const tile = (t, i, y, minus, alpha, word) => { const x = X[t] + i * tw; ctx.globalAlpha = alpha; const g = tw > 9 ? 2 : 0; ctx.fillStyle = minus ? '#fff' : COL[t]; ctx.strokeStyle = COL[t]; ctx.lineWidth = tw > 9 ? 2 : 1; ctx.beginPath(); ctx.rect(x + g / 2, y, Math.max(1, tw - g), th); ctx.fill(); if (minus || tw > 9) ctx.stroke(); if (tw >= 24) text(ctx, word || (minus ? '−' : '') + NAME[t], x + tw / 2, y + th / 2 + 1, {size: word && word.length > 3 ? 11 : 14, bold: 1, color: minus ? COL[t] : '#fff', align: 'center', base: 'middle'}); ctx.globalAlpha = 1; };
+  const group = (t, c, y) => { const n = Math.abs(c); if (tw >= 24 || n * tw < 34) return; const s = lin([[c, NAME[t]]]), x = X[t] + n * tw / 2; if (c < 0) tag(ctx, s, x, y + th / 2, {size: 13, color: COL[t]}); else text(ctx, s, x, y + th / 2 + 1, {size: 14, bold: 1, color: '#fff', align: 'center', base: 'middle'}); };
+  const total = (v, y, alpha = 1) => { ctx.globalAlpha = alpha; text(ctx, '=', totalX - 14, y + th / 2 + 1, {size: 17, bold: 1, align: 'center', base: 'middle'}); ctx.fillStyle = C.amberSoft; ctx.strokeStyle = C.amber; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(totalX, y, chip - 4, th, 6); ctx.fill(); ctx.stroke(); text(ctx, val(v), totalX + chip / 2 - 2, y + th / 2 + 1, {size: 15, bold: 1, align: 'center', base: 'middle'}); ctx.globalAlpha = 1; };
+  const rowY = i => top + i * pitch + 24, fs = sm ? 15 : 17;
+  E.forEach((e, i) => { const k = p.direct ? 1 : p.k[i], M = p.direct ? e : p.M[i], full = grow > .98 || k === 1; text(ctx, k > 1 && grow > 0 ? `(${i + 1}) × ${k} = ${p.name[i]}` : `(${i + 1})`, l, rowY(i) - 9, {size: fs - 2, color: C.mute}); const lead = wide(ctx, k > 1 && grow > 0 ? `(${i + 1}) × ${k} = ${p.name[i]}` : `(${i + 1})`, fs - 2) + 14; text(ctx, line(full ? M : e), l + lead, rowY(i) - 9, {size: fs, bold: 1});
+    for (const t of ['a', 'b']) { const n = Math.abs(e[t]), all = Math.abs(M[t]), here = n + (all - n) * grow; for (let j = 0; j < all; j++) { if (j >= here) break; let alpha = 1;
+      if (cut && !p.direct) { const f = i === p.first, both = Math.min(Math.abs(p.M[0][t]), Math.abs(p.M[1][t])), like = Math.sign(p.M[0][t]) === Math.sign(p.M[1][t]), pairs = t === p.t || (p.op === 'subtract' ? like : !like) ? both : 0; alpha = j < pairs ? 1 - .82 * cut : 1 - .82 * cut; if (j >= pairs) alpha = 1 - .55 * cut; }
+      tile(t, j, rowY(i), M[t] < 0, alpha); } if (!cut) group(t, full ? M[t] : e[t], rowY(i)); if (!M[t] && !e[t]) text(ctx, `no ${NAME[t]}`, X[t], rowY(i) + th / 2 + 1, {size: 13, color: C.mute, base: 'middle'}); }
+    if (e.a && e.b) text(ctx, '+', X.b - gap / 2, rowY(i) + th / 2 + 1, {size: 17, bold: 1, align: 'center', base: 'middle'}); total(full ? M.c : e.c, rowY(i)); });
+  const y3 = rowY(2) + 20, sol = solve(...E), foot = y3 + th + 30;
+  if (p.direct) { if (done) { ctx.globalAlpha = done; const good = sol.kind === 'one'; text(ctx, `Equation (${p.i + 1}) has only one letter, so start there.`, l, y3 - 20, {size: sm ? 13 : 15, color: C.mute}); text(ctx, good ? `x = ${full(sol.x)}` : sol.kind === 'same' ? 'Both equations say the same thing.' : 'The two equations disagree. No solution.', l, y3 + 14, {size: fs + 2, bold: 1, color: good ? COL.a : C.ink}); if (good) text(ctx, `y = ${full(sol.y)}`, l, y3 + 44, {size: fs + 2, bold: 1, color: COL.b}); ctx.globalAlpha = 1; } else ask(ctx, w, y3 + 12, 'One equation has a single letter. What does it tell you?'); return; }
+  if (!cut) { ask(ctx, w, y3 + 12, st.includes('multiply') && !grow ? `Neither letter matches yet.|What would you multiply?`.split('|') : [`The ${NAME[p.t]} tiles match in number.`, 'Would you add the rows or subtract them?']); return; }
+  { const n = Math.abs(p.M[0][p.t]) * tw; ctx.globalAlpha = 1; ctx.strokeStyle = C.ink; ctx.lineWidth = 3; for (const i of [0, 1]) { ctx.beginPath(); ctx.moveTo(X[p.t] - 3, rowY(i) + th + 3); ctx.lineTo(X[p.t] - 3 + (n + 6) * cut, rowY(i) + th + 3 - (th + 6) * cut); ctx.stroke(); } }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(l, y3 - 42); ctx.lineTo(w - 14, y3 - 42); ctx.stroke();
+  const way = p.op === 'add' ? `Add ${p.name[0]} and ${p.name[1]}:` : `${p.name[p.first]} − ${p.name[1 - p.first]}:`; text(ctx, way, l, y3 - 12, {size: fs - 2, color: C.mute}); const lead = wide(ctx, way, fs - 2) + 12;
+  ctx.globalAlpha = cut; text(ctx, p.coef ? `${lin([[p.coef, NAME[p.o]]])} = ${val(p.total)}` : `0 = ${val(p.total)}`, l + lead, y3 - 12, {size: fs, bold: 1}); ctx.globalAlpha = 1;
+  if (p.coef) { const A = p.M[p.first][p.o], B = p.M[1 - p.first][p.o] * (p.op === 'add' ? 1 : -1), s = Math.sign(p.coef), fromA = Math.sign(A) === s ? Math.min(Math.abs(A), over) : 0, U = num(sol[NAME[p.o]]), word = done > .5 ? near(U) : ''; for (let j = 0; j < over; j++) { const src = j < fromA ? p.first : 1 - p.first; tile(p.o, j, rowY(src) + (y3 - rowY(src)) * cut, p.coef < 0, .25 + .75 * cut, word ? (p.coef < 0 ? near(-U) : word) : ''); }
+    if (cut > .9) group(p.o, p.coef, y3); text(ctx, `0${NAME[p.t]}`, X[p.t] + 4, y3 + th / 2 + 1, {size: 15, bold: 1, color: COL[p.t], base: 'middle'}); total(p.total, y3, cut);
+    if (done) { ctx.globalAlpha = done; const O = NAME[p.o], T = NAME[p.t], put = working(S).find(q => q.do.startsWith('Put')), n = put.do.match(/\(\d\)/)[0]; text(ctx, `${O} = ${full(sol[O])}`, l, foot, {size: fs + 2, bold: 1, color: COL[p.o]}); text(ctx, `${n}  ${put.maths.split('\n')[0]}`, l, foot + 27, {size: fs - 1}); text(ctx, `${T} = ${full(sol[T])}`, l, foot + 55, {size: fs + 2, bold: 1, color: COL[p.t]}); ctx.globalAlpha = 1; } }
+  else { ctx.globalAlpha = cut; text(ctx, p.total ? 'Never true. There is no solution.' : 'Always true. The lines are the same.', l, y3 + 24, {size: fs + 1, bold: 1, color: p.total ? C.bad : C.ok}); text(ctx, p.total ? 'The lines are parallel.' : 'Every point on the line works.', l, y3 + 50, {size: fs - 1, color: C.mute}); ctx.globalAlpha = 1; }
+}
+const ask = (ctx, w, y, s) => [].concat(s).forEach((q, i) => text(ctx, q, w / 2, y + i * 24, {size: small(w) ? 14 : 16, color: C.mute, align: 'center'}));
+
+/* ---------- substitution as a moving expression ---------- */
+const subStages = S => swap(S).direct ? ['given', 'answer'] : ['given', 'swap', 'solve', 'back'];
+function moving(ctx, w, h, S) {
+  const W = swap(S), E = equations(S), sm = small(w), l = 14, inX = l + 34; if (W.direct) return tiles(ctx, w, h, S);
+  const D = num(W.coef), body = `(${W.body})`, whole = W.n > 1 ? `${body} ÷ ${W.n}` : W.wrap ? body : W.body; let fs = sm ? 17 : 22; while (fs > 12 && inX + wide(ctx, `${W.pre}${whole}${W.post}`, fs, 1) + 34 > w - 14) fs--;
+  const fly = part(0), solveP = part(1), back = part(2), t = (s, x, y, o = {}) => text(ctx, s, x, y, {size: fs, bold: 1, base: 'middle', ...o}), chip = (s, x, y, color, bg, alpha = 1) => { const k = wide(ctx, s, fs, 1) + 14; ctx.globalAlpha = alpha; ctx.fillStyle = bg; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y - fs * .8, k, fs * 1.6, 7); ctx.fill(); ctx.stroke(); t(s, x + 7, y + 1); ctx.globalAlpha = 1; return k; };
+  const vc = W.v === 'x' ? C.blue : C.orange, vs = W.v === 'x' ? C.blueSoft : C.orangeSoft, y1 = 34, again = !W.src.y, y2 = again ? 72 : 0, yb = (again ? 72 : 34) + 52;
+  const mark = (s, y) => text(ctx, s, l, y + 1, {size: fs - 3, color: C.mute, base: 'middle'}); mark(`(${W.from})`, y1); if (again) { t(W.src.shown, inX, y1); mark('so', y2); }
+  const ye = again ? y2 : y1; let x = inX + chip(W.v, inX, ye, vc, vs) + 8; t('=', x, ye + 1); x += wide(ctx, '=', fs, 1) + 8; const from = x; chip(W.expr, from, ye, vc, '#fff');
+  // the other equation, with a gap that opens for the expression
+  mark(`(${W.to})`, yb); t(W.pre, inX, yb + 1); const slot = inX + wide(ctx, W.pre, fs, 1) + 4, vw = wide(ctx, W.v, fs, 1) + 14, ew = wide(ctx, whole, fs, 1) + 14, now = vw + (ew - vw) * fly; if (fly < .98) chip(W.v, slot, yb, vc, vs, 1 - fly * .9); t(W.post, slot + now + 4 + (W.post.startsWith(' ') ? -wide(ctx, ' ', fs, 1) + 6 : 0), yb + 1);
+  if (fly > 0) chip(fly > .98 ? whole : W.expr, from + (slot - from) * fly, ye + (yb - ye) * fly - Math.sin(fly * Math.PI) * 14, vc, vs);
+  const y0 = yb + fs * 1.6 + 16, uniq = a => a.filter((s, i) => s && s !== a[i - 1]);
+  if (!fly) return ask(ctx, w, y0 + 34, [`${W.v} and ${W.expr} are the same number.`, `What does (${W.to}) become if you swap them?`]);
+  const lines = D ? uniq(W.into.y ? [W.collect, W.tidy, W.answer] : [W.clear, W.expand, W.gather, W.tidy, W.answer]) : [W.wrap ? W.gather : `${val(W.src.k)} = ${val(W.into.k)}`], gap = Math.min(34, (h - y0 - 74) / lines.length);
+  lines.forEach((s, i) => { const a = Math.max(0, Math.min(1, solveP * lines.length - i)); if (!a) return; ctx.globalAlpha = a; t(s, inX, y0 + i * gap, {size: Math.min(fs, 19), color: D && i === lines.length - 1 ? COL[W.u === 'x' ? 'a' : 'b'] : C.ink}); ctx.globalAlpha = 1; });
+  if (!back) return; ctx.globalAlpha = back; const yr = h - 32; ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(l, yr - 30); ctx.lineTo(w - 14, yr - 30); ctx.stroke();
+  if (D) { let z = Math.min(fs, 19); while (z > 12 && inX + wide(ctx, W.back, z, 1) > w - 14) z--; mark(`(${W.from})`, yr); t(W.back, inX, yr, {size: z, color: vc}); } else t(W.sol.kind === 'none' ? 'Never true: parallel lines, no solution.' : 'Always true: the same line twice.', l, yr, {size: sm ? 14 : 18, color: W.sol.kind === 'none' ? C.bad : C.ok}); ctx.globalAlpha = 1;
+}
+
+const stages = S => S.how === 'elim' ? elimStages(S) : S.how === 'sub' ? subStages(S) : ['given'];
+const draw = (ctx, w, h, S) => (S.how === 'graph' ? graph : S.how === 'sub' ? moving : tiles)(ctx, w, h, S);
+function say(S) {
+  const E = equations(S), sol = solve(...E), one = sol.kind === 'one', end = one ? `x = ${full(sol.x)} and y = ${full(sol.y)}` : '';
+  if (S.how === 'graph') { if (sweep) return `Adding or subtracting the equations turns the line about the crossing point. It ends where one letter has gone.`;
+    if (S.test) { const ok = E.map(e => holds(e, S.px, S.py)); return ok[0] && ok[1] ? `(${show(S.px)}, ${show(S.py)}) makes both equations true, so it is on both lines.` : ok[0] || ok[1] ? `(${show(S.px)}, ${show(S.py)}) makes equation (${ok[0] ? 1 : 2}) true but not equation (${ok[0] ? 2 : 1}). It is on one line only.` : `(${show(S.px)}, ${show(S.py)}) makes neither equation true. It is not on either line.`; }
+    if (sol.kind === 'same') return 'These are the same line. Every point on it fits both equations.'; if (!one) return 'The lines have the same gradient, so they are parallel and never meet. There is no solution.';
+    const F = frame(S), seen = Math.abs(num(sol.y)) <= F.y1 && Math.abs(num(sol.x)) <= F.x1; return seen || S.zoom === 'fit' ? `The lines cross where ${end}. Only that point is on both lines.` : `The lines cross at (${near(num(sol.x))}, ${near(num(sol.y))}), outside this view. Choose “Fit the crossing”.`; }
+  const p = plan(...E, S.kill), now = stages(S)[Math.min(stages(S).length - 1, Math.round(goal))];
+  if (S.how === 'elim') return {given: p.direct ? 'One equation has a single letter in it.' : 'Each tile is one x or one y. An outlined tile is negative. Tiles are not drawn to the size of their value.', multiply: 'Every tile and the total were multiplied, so the equation is still true.', cancel: p.coef ? `The ${NAME[p.t]} tiles cancel. Only ${NAME[p.o]} is left.` : 'Everything on the left cancels.', answer: one ? `Solution: ${end}.` : 'There is no single solution.'}[now];
+  return {given: 'The two boxed parts are equal, so one can take the place of the other.', swap: 'Now the equation has only one letter in it.', solve: num(swap(S).coef ?? 1) ? 'Solve the equation one line at a time.' : 'The letters have gone.', back: one ? `Solution: ${end}.` : sol.kind === 'same' ? 'Every point on the line is a solution.' : 'There is no solution.', answer: one ? `Solution: ${end}.` : 'There is no single solution.'}[now];
+}
+
+const range = (id, label, lim, value, showIf, more = {}) => ({id, type: 'range', label, min: -lim, max: lim, value, showIf, ...more});
+const is = S => ({first: S.form === 'std', second: S.form !== 'lines'});
+lab({title: 'Simultaneous equations', level: 'S3 Maths · two equations, one answer',
+  lead: 'Find the one pair of numbers that fits both equations. Drag the lines or the crossing point, then solve the same pair by algebra.',
+  cover: {set: {how: 'graph', a1: 2, b1: 1, c1: 9, a2: 1, b2: -1, c2: -3}},
+  refs: [['straight-line', 'Straight lines'], ['graph-explorer', 'Graph explorer', 'f=line']],
+  controls: [
+    {id: 'how', type: 'choice', label: 'Method', options: [['graph', 'Graph'], ['sub', 'Substitution'], ['elim', 'Elimination']], value: 'graph'},
+    {id: 'form', type: 'choice', label: 'How the equations are written', options: [['lines', 'Both y = …'], ['mixed', 'One is y = …'], ['std', 'Both ax + by = c']], value: 'std'},
+    range('a1', '(1) number of x', 6, 2, S => is(S).first), range('b1', '(1) number of y', 6, 1, S => is(S).first), range('c1', '(1) total', 60, 8, S => is(S).first),
+    range('m1', '(1) gradient', 6, 2, S => !is(S).first, {step: .5}), range('k1', '(1) y-intercept', 60, 1, S => !is(S).first),
+    range('a2', '(2) number of x', 6, 1, S => is(S).second), range('b2', '(2) number of y', 6, 1, S => is(S).second), range('c2', '(2) total', 60, 5, S => is(S).second),
+    range('m2', '(2) gradient', 6, -1, S => !is(S).second, {step: .5}), range('k2', '(2) y-intercept', 60, 7, S => !is(S).second),
+    {id: 'kill', type: 'choice', label: 'Letter to eliminate', options: [['auto', 'Least work'], ['x', 'x'], ['y', 'y']], value: 'auto', showIf: S => S.how === 'elim'},
+    {id: 'zoom', type: 'choice', label: 'Axes', options: [['near', '−10 to 10'], ['far', '−20 to 20'], ['fit', 'Fit the crossing']], value: 'near', showIf: S => S.how === 'graph'},
+    {id: 'hold', type: 'check', label: 'Keep the crossing point still', value: false, showIf: S => S.how === 'graph', help: 'Change a gradient and the line turns about the crossing. The totals adjust.'},
+    {id: 'test', type: 'check', label: 'Test a point', value: false, showIf: S => S.how === 'graph'},
+    {id: 'px', type: 'range', label: 'Test point: x', min: S => Math.ceil(frame(S).x0), max: S => Math.floor(frame(S).x1), value: 4, showIf: S => S.how === 'graph' && S.test},
+    {id: 'py', type: 'range', label: 'Test point: y', min: S => Math.ceil(frame(S).y0), max: S => Math.floor(frame(S).y1), value: 0, showIf: S => S.how === 'graph' && S.test}],
+  fix(S, was) {
+    for (const i of ['1', '2']) if (!S['a' + i] && !S['b' + i]) { const k = was['a' + i] ? 'a' : 'b'; S[k + i] = was[k + i] > 0 ? -1 : 1; } // 0x + 0y is not an equation
+    if (S.how !== 'graph' || !S.hold || !pin) return; const [x, y] = pin, turned = k => S[k] !== was[k];
+    for (const [keys, total, f] of [[['a1', 'b1'], 'c1', () => S.a1 * x + S.b1 * y], [['a2', 'b2'], 'c2', () => S.a2 * x + S.b2 * y], [['m1'], 'k1', () => y - S.m1 * x], [['m2'], 'k2', () => y - S.m2 * x]]) if (keys.some(turned) && !turned(total)) { const v = f(); if (Math.abs(v) <= 60) S[total] = Math.round(v); }
+  },
+  presets: [['y terms match', {how: 'elim', a1: 4, b1: 3, c1: 25, a2: 1, b2: 3, c2: 13}], ['Opposite signs', {how: 'elim', a1: 3, b1: 2, c1: 19, a2: 2, b2: -2, c2: 6}], ['Multiply first', {how: 'elim', a1: 3, b1: 1, c1: 13, a2: 2, b2: 3, c2: 18}], ['Swap y for 3x − 4', {how: 'sub', form: 'mixed', m1: 3, k1: -4, a2: 2, b2: 1, c2: 11}], ['Parallel lines', {how: 'graph', a1: 1, b1: 2, c1: 4, a2: 2, b2: 4, c2: -10}], ['Test a point', {how: 'graph', test: true, a1: 2, b1: 1, c1: 8, a2: 1, b2: -1, c2: 1, px: 4, py: 0}]],
+  scenarios: [
+    {title: 'Cinema tickets', story: '2 adults and 3 children pay £38. 1 adult and 4 children pay £34. Let x be the adult price and y be the child price, in pounds.', ask: 'Press “Next step” to find both prices. Then predict: if the second family paid £39 instead, would an adult ticket cost more or less? Change total (2) to check.', set: {how: 'elim', a1: 2, b1: 3, c1: 38, a2: 1, b2: 4, c2: 34}},
+    {title: 'Which phone deal?', story: 'Deal 1 costs £10 a month plus £1 for each GB. Deal 2 costs £4 a month plus £2.50 for each GB. Let x be the GB used and y be the cost in pounds.', ask: 'Find where the deals cost the same. Which deal would you pick if you use 8 GB? Then see what happens if deal 2 drops to £2 for each GB.', set: {how: 'graph', form: 'lines', m1: 1, k1: 10, m2: 2.5, k2: 4, zoom: 'fit'}},
+    {title: 'School enterprise stall', story: 'A stall costs £24 to rent and each bracelet costs £1 to make. Bracelets sell for £3. Line (1) is the money spent on x bracelets. Line (2) is the money taken.', ask: 'The crossing is the break-even point. How many bracelets must be sold? Then raise the price to £4 and find the new break-even point.', set: {how: 'graph', form: 'lines', m1: 1, k1: 24, m2: 3, k2: 0, zoom: 'fit'}},
+    {title: 'Football points', story: 'A team has not lost in 8 matches and has 20 points. A win is worth 3 points and a draw is worth 1. Let x be the wins and y be the draws.', ask: 'Find the wins and draws. Then try 21 points. What is odd about the answer, and what does that tell you?', set: {how: 'elim', a1: 3, b1: 1, c1: 20, a2: 1, b2: 1, c2: 8}},
+    {title: 'Head start', story: 'One runner starts 12 metres ahead and runs at 4 metres each second. A faster runner starts at 0 and runs at 5.5 metres each second. Let x be the seconds and y be the metres.', ask: 'When does the faster runner catch up, and how far along? Try a bigger head start.', set: {how: 'sub', form: 'lines', m1: 4, k1: 12, m2: 5.5, k2: 0}}],
+  start(api) { const {S} = api; cv = canvas(api.view, w => S.how === 'graph' ? Math.min(560, Math.max(330, w * .74)) : S.how === 'sub' ? (small(w) ? 370 : 410) : 340, (c, w, h) => draw(c, w, h, S), 'Two equations and their solution');
+    const run = (to, slow = 1.1) => { stop?.(); goal = to; if (calm) prog = to; else stop = animate(dt => { prog = Math.min(to, prog + dt / slow); cv.redraw(); return prog < to; }); tell(api); };
+    btn.next = api.button('Next step', () => run(Math.min(stages(S).length - 1, Math.floor(goal) + 1)), 'main'); btn.play = api.button('Play every step', () => { prog = 0; run(stages(S).length - 1, 1.5); }); btn.back = api.button('Start again', () => { stop?.(); prog = goal = 0; tell(api); });
+    btn.turn = api.button('Show elimination on the graph', () => { stop?.(); sweep = calm ? 1 : .001; if (!calm) stop = animate(dt => { sweep = Math.min(1, sweep + dt / 2.6); cv.redraw(); return sweep < 1; }); tell(api); }, 'main');
+    const near = (p, x, y) => p ? Math.hypot(p[0] - x, p[1] - y) : 999;
+    const away = (q, x, y) => { if (!q) return 999; const [[a, b], [c, d]] = q, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(a + t * (c - a) - x, b + t * (d - b) - y); };
+    draggable(cv.c, {grab: (x, y) => { if (S.how !== 'graph') return null; if (S.test && near([P.sx(S.px), P.sy(S.py)], x, y) < 26) return 'test'; if (near(spots.at, x, y) < 26) return 'both'; const d = spots.L.map(q => away(q, x, y)); return Math.min(...d) > 16 ? null : d[0] < d[1] ? '1' : '2'; },
+      move: (k, px, py) => { const x = Math.round(P.ux(px)), y = Math.round(P.uy(py)); if (k === 'test') return api.set({px: x, py: y}); const out = {}, fit = n => { const line = n === '1' ? S.form !== 'std' : S.form === 'lines', v = line ? y - S['m' + n] * x : S['a' + n] * x + S['b' + n] * y; if (Math.abs(v) > 60) return false; out[(line ? 'k' : 'c') + n] = Math.round(v); return true; };
+        if (k === 'both' ? fit('1') && fit('2') : fit(k)) api.set(out); }}); },
+  update(api, changed) { const {S} = api, E = equations(S), sol = solve(...E), last = stages(S).length - 1; stop?.(); if (changed.length > 2 || changed.includes('how')) { prog = goal = 0; } prog = goal = Math.min(last, Math.round(goal)); sweep = 0;
+    if (changed.includes('how')) cv.fit(); if (sol.kind === 'one' && !(S.hold && S.how === 'graph' && pin && changed.some(k => /^[abm]/.test(k)))) pin = [num(sol.x), num(sol.y)];
+    const p = plan(...E, S.kill), w = S.how === 'sub' ? swap(S) : null, one = sol.kind === 'one';
+    api.readouts({x: one ? full(sol.x) : '–', y: one ? full(sol.y) : '–', Solutions: one ? 'one' : sol.kind === 'same' ? 'every point on the line' : 'none', ...(S.how === 'graph' ? {Gradients: `${slope(E[0])} and ${slope(E[1])}`} : {'First move': S.how === 'elim' ? firstMove(p) : w.direct ? firstMove(p) : `put ${w.v} = ${w.expr} into (${w.to})`})}); tell(api); },
+  working,
+  tasks: [
+    {q: 'y = 4x − 3 and x + y = 12. What is x?', answer: 3, traps: [[15, 'That is 5x. Divide by 5.'], [9, 'That is y. The question asks for x.'], [1.8, 'Take care with −3. Add 3 to both sides, so 5x = 15.']], hint: 'Put 4x − 3 in place of y in the second equation.', why: 'x + (4x − 3) = 12, so 5x = 15 and x = 3. Then y = 9.', setup: {how: 'sub', form: 'mixed', m1: 4, k1: -3, a2: 1, b2: 1, c2: 12}},
+    {q: '5x + 2y = 26 and x + 2y = 10. What is y?', answer: 3, traps: [[4, 'That is x. Put it back into an equation to find y.'], [6, 'That is 2y. Halve it.'], [2, 'Subtract the totals as well: 26 − 10 = 16, so 4x = 16.']], hint: 'Both equations have 2y, so subtract one from the other.', why: '4x = 16, so x = 4. Then 4 + 2y = 10, so y = 3.', setup: {how: 'elim', a1: 5, b1: 2, c1: 26, a2: 1, b2: 2, c2: 10}},
+    {q: '3x + 2y = 17 and 5x − 2y = 7. What makes y disappear in one move?', options: ['Add the equations', 'Subtract the equations', 'Multiply (1) by 2'], answer: 'Add the equations', traps: [['Subtract the equations', '2y − (−2y) = 4y, so y is still there. Look at the signs.'], ['Multiply (1) by 2', 'The y terms already match in size. Look at their signs.']], hint: 'What is 2y + (−2y)?', why: '2y and −2y add to 0. That leaves 8x = 24, so x = 3 and y = 4.', setup: {how: 'elim', a1: 3, b1: 2, c1: 17, a2: 5, b2: -2, c2: 7}},
+    {q: 'To solve 4x + y = 14 and 3x + 2y = 13, you multiply the first equation by 2. What is its new total?', answer: 28, traps: [[14, 'The total must be multiplied as well, or the equation stops being true.'], [16, 'Multiply by 2. Do not add 2.']], hint: 'Every term gets multiplied, on both sides of the equals sign.', why: '4x + y = 14 becomes 8x + 2y = 28. Now both equations have 2y.', setup: {how: 'elim', a1: 4, b1: 1, c1: 14, a2: 3, b2: 2, c2: 13}},
+    {q: '3 wraps and 2 juices cost £17. 2 wraps and 3 juices cost £13. How many pounds does a wrap cost?', answer: 5, traps: [[1, 'That is the price of a juice.'], [6, 'That is one wrap and one juice together.'], [25, 'That is the cost of 5 wraps. Divide by 5.']], hint: 'Multiply both equations so that the juices match.', why: '9x + 6y = 51 and 4x + 6y = 26. Subtract: 5x = 25, so a wrap costs £5 and a juice costs £1.', setup: {how: 'elim', kill: 'y', a1: 3, b1: 2, c1: 17, a2: 2, b2: 3, c2: 13}},
+    {q: 'You solve 2x + y = 9 and 4x + 2y = 13, and you reach 0 = 5. What does this mean?', options: ['There is no solution', 'x = 0 and y = 5', 'Every point on the line is a solution'], answer: 'There is no solution', traps: [['x = 0 and y = 5', 'Test it in the first equation: 2 × 0 + 5 is not 9.'], ['Every point on the line is a solution', 'That happens when you reach 0 = 0, which is always true.']], hint: 'Can 0 ever equal 5? Compare the gradients of the two lines.', why: '0 = 5 is never true, so no pair of numbers fits both. The lines are parallel.', setup: {how: 'elim', a1: 2, b1: 1, c1: 9, a2: 4, b2: 2, c2: 13}}],
+  runs: {columns: ['Equation (1)', 'Equation (2)', 'x', 'y', 'Solutions'], take: ({S}) => { const E = equations(S), s = solve(...E), one = s.kind === 'one'; return [E[0].shown, E[1].shown, one ? full(s.x) : '–', one ? full(s.y) : '–', one ? 'one' : s.kind === 'same' ? 'every point on the line' : 'none']; }}});
+/** Status line, buttons and the picture's description, all from the current stage. */
+function tell(api) { const {S} = api, last = stages(S).length - 1, g = S.how === 'graph', E = equations(S), s = say(S); for (const k of ['next', 'play', 'back']) btn[k].hidden = g; btn.next.disabled = goal >= last; btn.back.disabled = !goal; btn.turn.hidden = !g || solve(...E).kind !== 'one' || !!plan(...E, S.kill).direct; api.status(s); cv.redraw(); cv.describe(`${E[0].shown} and ${E[1].shown}. ${s}`); }

@@ -1,9 +1,596 @@
-[
- {"slug": "ratio-bars", "title": "Ratio bars", "subject": "Maths", "level": "Ratio and proportion", "about": "Share an amount, or scale a recipe, with bars you can fill."},
- {"slug": "chance-machine", "title": "Chance machine", "subject": "Maths", "level": "P7", "about": "Flip, roll, spin or pick thousands of times. Catch a loaded dice."},
- {"slug": "histograms", "title": "Histograms: area is frequency", "subject": "Maths", "level": "Year 9 Higher", "about": "Drag a class boundary and see why height is not enough."},
- {"slug": "tree-diagrams", "title": "Tree diagrams", "subject": "Maths", "level": "Year 9 Higher", "about": "Draw counters with or without putting them back, then add a condition."},
- {"slug": "flame-tests", "title": "Flame tests in 3D", "subject": "Chemistry", "level": "S3", "about": "Identify metal ions on a 3D bench, or spoil the test on purpose."},
- {"slug": "gas-tests", "title": "Make, collect and test gases", "subject": "Chemistry", "level": "S3", "about": "Make a gas, choose how to catch it, then prove what it is."},
- {"slug": "apparatus", "title": "Lab apparatus in 3D", "subject": "Chemistry", "level": "S3", "about": "Turn and fill twelve pieces of kit, then take the quiz."}
-]
+{
+ "classes": [
+  {
+   "id": "maths/p7",
+   "subject": "Maths",
+   "name": "P7",
+   "note": "Number, algebra, ratio, 3D shapes, chance and data"
+  },
+  {
+   "id": "maths/s3",
+   "subject": "Maths",
+   "name": "S3",
+   "note": "National 5 lines, factorising, quadratics and percentages"
+  },
+  {
+   "id": "maths/year-9-higher",
+   "subject": "Maths",
+   "name": "Year 9 Higher",
+   "note": "Algebra, trigonometry, statistics and probability"
+  },
+  {
+   "id": "maths/gcse-foundation",
+   "subject": "Maths",
+   "name": "GCSE Foundation",
+   "note": "Written methods, percentages, ratio, area and transformations"
+  },
+  {
+   "id": "chemistry/s3",
+   "subject": "Chemistry",
+   "name": "S3",
+   "note": "Practical skills, states, rates, formulae, moles and solutions"
+  },
+  {
+   "id": "physics/s4",
+   "subject": "Physics",
+   "name": "S4",
+   "note": "National 5 electricity, heat and waves"
+  }
+ ],
+ "labs": [
+  {
+   "slug": "periodic-table",
+   "title": "Periodic table in 3D",
+   "about": "All 118 elements. Spin an atom, colour the trends, compare two elements and work out formula masses.",
+   "topic": "Elements",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "essential": "Chemistry"
+  },
+  {
+   "slug": "molecules",
+   "title": "Molecules in 3D",
+   "about": "Turn real molecules around, count their atoms and see their bonds.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "essential": "Chemistry"
+  },
+  {
+   "slug": "particles",
+   "title": "Particles in 3D",
+   "about": "Heat and cool a substance and watch its particles as a solid, liquid, gas or solution.",
+   "topic": "Solutions",
+   "classes": [
+    "chemistry/s3",
+    "physics/s4"
+   ],
+   "essential": "Chemistry"
+  },
+  {
+   "slug": "number-explorer",
+   "title": "Number explorer",
+   "about": "Factors, multiples, primes, HCF and LCM on one living number grid.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "fdp",
+   "title": "Fractions, decimals and percentages",
+   "about": "One amount, three ways to write it. Move one and watch the others follow.",
+   "topic": "Fractions and percentages",
+   "classes": [
+    "maths/gcse-foundation",
+    "maths/p7"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "shapes-3d",
+   "title": "3D shapes and nets",
+   "about": "Unfold a shape into its net, fill it with unit cubes, then find its volume and surface area.",
+   "topic": "Shape",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "graph-explorer",
+   "title": "Graph explorer",
+   "about": "Stretch, shift and flip any graph, from straight lines to sine waves.",
+   "topic": "Graphs",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "unit-circle",
+   "title": "Sine, cosine and tangent in 3D",
+   "about": "Turn a circle into a wave and see where sin, cos and tan come from.",
+   "topic": "Trigonometry",
+   "classes": [
+    "maths/year-9-higher"
+   ],
+   "essential": "Maths"
+  },
+  {
+   "slug": "place-value",
+   "title": "Place value, rounding and negatives",
+   "about": "Slide digits between columns, round on a number line and cross zero.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "written-methods",
+   "title": "Written methods, step by step",
+   "about": "Multiply and divide with grids, columns and chunks. Watch every carry.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "order-of-operations",
+   "title": "Order of operations",
+   "about": "Run a calculation one step at a time and see what brackets change.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "ratio-bars",
+   "title": "Ratio bars",
+   "about": "Share an amount, or scale a recipe, with bars you can fill.",
+   "topic": "Ratio and proportion",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "proportion",
+   "title": "Proportion, scale and speed",
+   "about": "Best buys, extra workers, map scales and journeys, all from one idea.",
+   "topic": "Ratio and proportion",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "chance-machine",
+   "title": "Chance machine",
+   "about": "Flip, roll, spin or pick thousands of times. Catch a loaded dice.",
+   "topic": "Chance and data",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "averages",
+   "title": "Averages and range",
+   "about": "Drag the data and see which average moves. Then use frequency tables.",
+   "topic": "Chance and data",
+   "classes": [
+    "maths/p7",
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "pie-charts",
+   "title": "Pie charts",
+   "about": "Turn a survey into angles, and angles back into people.",
+   "topic": "Chance and data",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "straight-line",
+   "title": "Straight lines",
+   "about": "Drag two points to set the gradient, then build y = mx + c.",
+   "topic": "Graphs",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "simultaneous",
+   "title": "Simultaneous equations",
+   "about": "Find where two lines meet, on the graph and by algebra.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "quadratics",
+   "title": "Quadratics",
+   "about": "Roots, turning points, completing the square and the formula on one curve.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "percentages",
+   "title": "Percentage change",
+   "about": "Increase, decrease, work backwards and watch interest grow.",
+   "topic": "Fractions and percentages",
+   "classes": [
+    "maths/s3",
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "area-lab",
+   "title": "Area and perimeter",
+   "about": "Cut, slide and stretch shapes to see where each formula comes from.",
+   "topic": "Shape",
+   "classes": [
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "transformations",
+   "title": "Transformations",
+   "about": "Reflect, translate, rotate and enlarge a shape on a grid.",
+   "topic": "Shape",
+   "classes": [
+    "maths/gcse-foundation"
+   ]
+  },
+  {
+   "slug": "indices",
+   "title": "Laws of indices",
+   "about": "See why powers add, subtract and turn into roots.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "surds",
+   "title": "Surds",
+   "about": "Simplify, add and rationalise roots using real squares.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "sequences",
+   "title": "Sequences",
+   "about": "Build linear, geometric and quadratic patterns and find the nth term.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "triangles",
+   "title": "Sine rule, cosine rule and area",
+   "about": "Drag any triangle and see which rule fits.",
+   "topic": "Trigonometry",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "histograms",
+   "title": "Histograms: area is frequency",
+   "about": "Drag a class boundary and see why height is not enough.",
+   "topic": "Statistics and probability",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "cumulative-frequency",
+   "title": "Cumulative frequency and box plots",
+   "about": "Build the curve, read the quartiles and compare two groups.",
+   "topic": "Statistics and probability",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "tree-diagrams",
+   "title": "Tree diagrams",
+   "about": "Draw counters with or without putting them back, then add a condition.",
+   "topic": "Statistics and probability",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "venn-diagrams",
+   "title": "Venn diagrams",
+   "about": "Sort a year group into sets, then ask “given that…”.",
+   "topic": "Statistics and probability",
+   "classes": [
+    "maths/year-9-higher"
+   ]
+  },
+  {
+   "slug": "apparatus",
+   "title": "Lab apparatus in 3D",
+   "about": "Turn and fill twelve pieces of kit, then take the quiz.",
+   "topic": "Practical skills",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "flame-tests",
+   "title": "Flame tests in 3D",
+   "about": "Identify metal ions on a 3D bench, or spoil the test on purpose.",
+   "topic": "Practical skills",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "gas-tests",
+   "title": "Make, collect and test gases",
+   "about": "Make a gas, choose how to catch it, then prove what it is.",
+   "topic": "Practical skills",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "formula-builder",
+   "title": "Formula builder",
+   "about": "Join ions, balance their charges and find the formula mass.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "moles",
+   "title": "Moles",
+   "about": "Weigh out a mole and turn grams into moles and particles.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "balancing",
+   "title": "Balancing equations",
+   "about": "Add molecules to each side until every atom matches.",
+   "topic": "Equations and reacting masses",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "reacting-masses",
+   "title": "Reacting masses",
+   "about": "Burn, heat and react. Predict the grams you will make.",
+   "topic": "Equations and reacting masses",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "solutions",
+   "title": "Solutions and concentration in 3D",
+   "about": "Dissolve, dilute and measure. See n = c × V in a beaker.",
+   "topic": "Solutions",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "percentage-composition",
+   "title": "Percentage composition",
+   "about": "Which fertiliser gives the most nitrogen? Find out by mass.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "function-machines",
+   "title": "Function machines",
+   "about": "Drop numbers into a machine you design. Watch them change, find the rule and plot the pairs.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "inequalities",
+   "title": "Inequalities",
+   "about": "Slide the sign and the number, see every value that works, and find out why the sign flips.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "rearranging",
+   "title": "Rearranging formulas",
+   "about": "Keep a formula balanced while you undo it one step at a time.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/p7",
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "algebra-shapes",
+   "title": "Algebra in shapes",
+   "about": "Build rectangles from algebra tiles to find perimeters, areas and missing values.",
+   "topic": "Algebra",
+   "classes": [
+    "maths/p7"
+   ]
+  },
+  {
+   "slug": "factorising",
+   "title": "Factorising with tiles",
+   "about": "Arrange tiles into a rectangle to factorise: common factors, two squares and trinomials.",
+   "topic": "Quadratics",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "solving-quadratics",
+   "title": "Solving quadratics by factorising",
+   "about": "Two brackets multiply to zero. Find both answers and see them on the graph.",
+   "topic": "Quadratics",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "algebraic-fractions",
+   "title": "Algebraic fractions",
+   "about": "Factorise the top and the bottom, then cancel what matches.",
+   "topic": "Quadratics",
+   "classes": [
+    "maths/s3"
+   ]
+  },
+  {
+   "slug": "rates",
+   "title": "Rates of reaction",
+   "about": "Change temperature, concentration, surface area and catalyst. Race two reactions on one graph.",
+   "topic": "Rates of reaction",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "collision-theory",
+   "title": "Collision theory in 3D",
+   "about": "Watch particles crash. Only hits with enough energy react.",
+   "topic": "Rates of reaction",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "naming",
+   "title": "Naming compounds",
+   "about": "Prefixes, Roman numerals, -ide and -ate: turn names into formulae and back.",
+   "topic": "Formulae and moles",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "reacting-solutions",
+   "title": "Reacting solutions",
+   "about": "Run a titration in 3D, then work out the unknown volume, mass or concentration.",
+   "topic": "Solutions",
+   "classes": [
+    "chemistry/s3"
+   ]
+  },
+  {
+   "slug": "waves",
+   "title": "Waves in 3D",
+   "about": "Make transverse and longitudinal waves. Tune frequency, wavelength, amplitude and speed.",
+   "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "ripple-tank",
+   "title": "Ripple tank",
+   "about": "Dip, measure and slow down water waves in a virtual tank.",
+   "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "em-spectrum",
+   "title": "Electromagnetic spectrum",
+   "about": "Slide from radio waves to gamma rays and see uses, dangers and sizes.",
+   "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ],
+   "essential": "Physics"
+  },
+  {
+   "slug": "physics-formulas",
+   "title": "Physics formula finder",
+   "about": "Pick a formula, rearrange it, change the units and see each step.",
+   "topic": "Physics skills",
+   "classes": [
+    "physics/s4"
+   ],
+   "essential": "Physics"
+  },
+  {
+   "slug": "circuits",
+   "title": "Circuit builder",
+   "about": "Build series and parallel circuits. Read current, voltage, resistance and power.",
+   "topic": "Electricity",
+   "classes": [
+    "physics/s4"
+   ],
+   "essential": "Physics"
+  },
+  {
+   "slug": "uk-plug",
+   "title": "The UK plug in 3D",
+   "about": "Open a plug, wire it safely and choose the right fuse.",
+   "topic": "Electricity",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "mains-safety",
+   "title": "Mains electricity and safety",
+   "about": "Compare a.c. with d.c., follow the National Grid and set off a fault safely.",
+   "topic": "Electricity",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "specific-heat",
+   "title": "Specific heat capacity",
+   "about": "Heat different materials with the same energy and compare how hot they get.",
+   "topic": "Heat",
+   "classes": [
+    "physics/s4"
+   ]
+  },
+  {
+   "slug": "latent-heat",
+   "title": "Latent heat and heating curves",
+   "about": "Heat ice until it is steam. See where the energy goes when the temperature stops rising.",
+   "topic": "Heat",
+   "classes": [
+    "physics/s4"
+   ]
+  }
+ ]
+}
