@@ -44,10 +44,10 @@ const titles = S => S.mode === 'one' ? ['As it is given', 'Factorise the top', '
 /** A row of the number test. */
 function row(ctx, w, y, label, value, color = C.ink) { const l = Math.max(12, w / 2 - 330), r = Math.min(w - 12, w / 2 + 330); ctx.beginPath(); ctx.roundRect(l, y, r - l, 36, 8); ctx.fillStyle = '#f5f8fc'; ctx.fill(); ctx.strokeStyle = color === C.ink ? C.line : color; ctx.lineWidth = 1.5; ctx.stroke(); text(ctx, label, l + 12, y + 19, {size: 13, color: C.mute, base: 'middle'}); let size = w < 500 ? 14 : 17; ctx.font = `700 ${size}px Lexend`; const room = r - l - 100; while (ctx.measureText(value).width > room && size > 12) ctx.font = `700 ${--size}px Lexend`; text(ctx, value, r - 12, y + 19, {size, bold: 1, align: 'right', base: 'middle', color}); }
 function drawSteps(ctx, w, h, S) {
-  const small = w < 500, Y = small ? 138 : 160, W = whole(S), {s} = W, bad = W.banned.includes(S.x), g = given(S); let size = small ? 14 : 17; ctx.font = `400 ${size}px Lexend`; while (ctx.measureText(g).width > w - 20 && size > 12) ctx.font = `400 ${--size}px Lexend`;
+  const small = w < 500, Y = small ? 126 : 160, W = whole(S), {s} = W, bad = W.banned.includes(S.x), g = given(S); let size = small ? 14 : 17; ctx.font = `400 ${size}px Lexend`; while (ctx.measureText(g).width > w - 20 && size > 12) ctx.font = `400 ${--size}px Lexend`;
   text(ctx, g, w / 2, 26, {size, align: 'center', color: C.mute}); text(ctx, `${S.stage}. ${titles(S)[S.stage - 1]}`, w / 2, small ? 52 : 58, {size: small ? 15 : 18, bold: 1, align: 'center'});
-  const now = layout(ctx, w, S, S.stage - 1, Y); paint(ctx, k < 1 ? blend(layout(ctx, w, S, from - 1, Y), now, k) : Object.entries(now).map(([id, o]) => ({...o, id, off: o.off ? 1 : 0}))); const y = small ? 222 : 268;
-  if (S.stage === HOLD) text(ctx, notAllowed(W.banned), w / 2, small ? 208 : 246, {size: small ? 14 : 16, bold: 1, align: 'center', color: C.orange});
+  const now = layout(ctx, w, S, S.stage - 1, Y); paint(ctx, k < 1 ? blend(layout(ctx, w, S, from - 1, Y), now, k) : Object.entries(now).map(([id, o]) => ({...o, id, off: o.off ? 1 : 0}))); const y = small ? 204 : 268;
+  if (S.stage === HOLD) text(ctx, notAllowed(W.banned), w / 2, small ? 190 : 246, {size: small ? 14 : 16, bold: 1, align: 'center', color: C.orange});
   text(ctx, `Test it with x = ${show(S.x)}`, Math.max(12, w / 2 - 330), y + 6, {size: small ? 14 : 16, bold: 1});
   const n = valueOf(S.A, top(S), S.x), d = valueOf(S.B, bot(S), S.x), one = at(S.A, top(S), S.B, bot(S), S.x), two = at(1, [S.v], 1, [S.w], S.x), full = at(W.A, W.top, W.B, W.bot, S.x), sign = S.mode === 'divide' ? '÷' : '×';
   row(ctx, w, y + 16, 'Original', bad ? (pair(S) ? 'a bottom is 0: not allowed' : `${show(n)} ÷ 0: not allowed`) : pair(S) ? `${br2(one)} ${sign} ${br2(two)} = ${full}` : `${show(n)} ÷ ${inside(d)} = ${full}`, bad ? C.bad : C.ink);
@@ -78,7 +78,7 @@ function drawSlip(ctx, w, h, S) {
   text(ctx, v.same ? 'They match here. Now change x or the numbers.' : 'Different values, so the crossing out is wrong.', w / 2, y1 + gap + bh + 30, {size: small ? 14 : 16, bold: 1, align: 'center', color: v.same ? C.orange : C.ink});
 }
 
-const height = w => { const s = w < 500; return {one: s ? 330 : 388, times: s ? 330 : 388, divide: s ? 330 : 388, graph: s ? 343 : 470, slip: s ? 330 : 390}[mode]; };
+const height = w => { const s = w < 500; return {one: s ? 312 : 388, times: s ? 312 : 388, divide: s ? 312 : 388, graph: s ? 343 : 470, slip: s ? 330 : 390}[mode]; };
 const draw = (ctx, w, h) => { const S = api.S; S.mode === 'graph' ? drawGraph(ctx, w, h, S) : S.mode === 'slip' ? drawSlip(ctx, w, h, S) : drawSteps(ctx, w, h, S); };
 const halt = () => { stop?.(); stop = null; k = 1; };
 const any = (lo, hi) => { let v; do v = lo + Math.floor(Math.random() * (hi - lo + 1)); while (!v); return v; };
@@ -127,8 +127,8 @@ lab({title: 'Algebraic fractions', level: 'S3 Maths · simplifying algebraic fra
 
 function tellSlip(S) { const v = slipValues(S.slip, S.a, S.b, S.z), q = SLIPS[S.slip]; api.readouts({Fraction: slipText(S.slip, S.a, S.b), 'Crossing out gives': q.wrong(S.a, S.b), 'True value': v.rightText, 'Crossed-out value': v.wrongText});
   api.status(v.same ? 'The two values match for these numbers, but that is luck. Change x, a or b and look again.' : q.say); cv.describe(`${slipText(S.slip, S.a, S.b)} at x = ${S.z} is ${v.rightText}. Crossing out gives ${v.wrongText}.`); }
-function tell(S, st) { const W = whole(S), {s} = W, bad = W.banned.includes(S.x), done = !st || S.stage === HOLD, n = s.gone.length;
-  api.readouts({Original: given(S), 'Simplest form': done ? s.text : 'step through to see', 'Not allowed': notAllowed(W.banned), 'Value at x': bad ? 'none' : at(W.A, W.top, W.B, W.bot, S.x)});
+function tell(S, st) { const W = whole(S), {s} = W, bad = W.banned.includes(S.x), done = !st || S.stage >= 4, n = s.gone.length;
+  api.readouts({'Simplest form': done ? s.text : 'not yet', 'Not allowed': notAllowed(W.banned), 'Value at x': bad ? 'none' : at(W.A, W.top, W.B, W.bot, S.x)});
   const cancel = n ? `${s.gone.map(p => p ? `(${name(p)})` : 'x').join(' and ')} ${n > 1 ? 'are' : 'is'} on the top and the bottom.` : s.g > 1 ? `Only the numbers share a factor, ${s.g}.` : 'No factor is on both the top and the bottom.';
   const words = [pair(S) ? 'Start by factorising every part.' : 'Do not cancel yet. Factorise first.', pair(S) ? (S.mode === 'divide' ? 'To divide, flip the second fraction and multiply.' : 'Now everything can go over one bar.') : 'Now factorise the bottom.', `${cancel}${n || s.g > 1 ? ' That is what cancels.' : ' Nothing will cancel.'}`, n || s.g > 1 ? 'Anything divided by itself is 1, so each matching pair can go.' : 'Nothing matches, so the fraction is already in its simplest form.', `The answer is ${s.text}, where ${notAllowed(W.banned)}.`];
   const plot = `${n ? 'The two graphs lie on top of each other, apart from the gap where the original has no value.' : 'The curve never touches the dashed line, because the bottom would be 0 there.'}`;

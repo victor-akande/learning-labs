@@ -68,7 +68,7 @@ button.quiet{border-color:var(--line);font-weight:400}
 .steps li::before{content:counter(s);position:absolute;left:.6rem;top:.55rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:.92rem;display:grid;place-items:center}
 .steps li+li{margin-top:.3rem}
 .steps li.fresh{background:#fdeec6}
-.steps .maths{display:block;font-size:1.08rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;white-space:pre-line}
+.steps .maths{display:block;font-size:1.08rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;white-space:pre-wrap}
 .steps small{display:block;color:var(--mute);font-size:.92rem}
 .delta{margin:0;padding:.65rem .9rem;border-top:1px solid var(--line);background:#fdeec6}
 .delta s{color:var(--mute)}
@@ -121,3 +121,4 @@ th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);wh
 .find input{font:inherit;flex:1 1 220px;max-width:420px;min-height:44px;padding:.3rem .8rem;border:1.5px solid var(--ink);border-radius:8px;color:var(--ink);background:#fff}
 .subjects{display:flex;flex-wrap:wrap;gap:0 1rem}
 .subjects section{flex:var(--n) 1 calc(var(--n)*240px);min-width:min(100%,240px)}
+.actions:not(:has(>:not([hidden]))){display:none}

@@ -40,7 +40,7 @@ export function value(expr, vals) { const T = tokens(expr); let i = 0;
 /** The same expression with numbers put in place of the letters: 2(s − ut) → 2 × (54 − 5 × 4). */
 export function filled(expr, vals, dp = 2) { let out = '', joined = false; const T = tokens(expr);
   T.forEach((t, i) => { const op = t === '+' || t === '−'; if (op) { out += ` ${t} `; joined = false; return; } if (t === ')' || t === '²') { out += t; joined = true; return; }
-    const v = vals[t], k = t in vals ? (T[i + 1] === '²' || joined ? inside(v, dp) : show(v, dp)) : t; out += (joined ? ' × ' : '') + k; joined = t !== '('; }); return out; }
+    const v = vals[t], k = t in vals ? (T[i + 1] === '²' || joined || /^[+−]$/.test(T[i - 1] || '') ? inside(v, dp) : show(v, dp)) : t; out += (joined ? ' × ' : '') + k; joined = t !== '('; }); return out; }
 
 /** True when a + or − stands outside every bracket, so the whole thing needs brackets before × or ÷. */
 export const isSum = s => /[+−]/.test(s.replace(/\([^()]*\)/g, ''));

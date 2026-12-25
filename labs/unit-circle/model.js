@@ -27,4 +27,5 @@ export function triangle(f, find, angle, a, b) { let top, bottom, t = angle; if 
   const hyp = f === 'tan' ? Math.hypot(top, bottom) : bottom, opp = f === 'cos' ? Math.sqrt(Math.max(0, hyp * hyp - top * top)) : top, adj = f === 'sin' ? Math.sqrt(Math.max(0, hyp * hyp - top * top)) : f === 'cos' ? top : bottom; return {angle: t, opp, adj, hyp, top, bottom}; }
 /** Three significant figures, keeping the last zero: 4.7 → 4.70. */
 export function sf3(x) { const v = sig(x, 3); if (!v) return '0'; const dp = Math.max(0, 2 - floor(Math.log10(abs(v)) + 1e-12)); return (v < 0 ? '−' : '') + abs(v).toLocaleString('en-GB', {minimumFractionDigits: dp, maximumFractionDigits: dp}); }
-export const deg = x => `${show(x, 1)}°`;
+/** One decimal place, keeping a last zero when the angle was rounded: 14.036 → 14.0°. */
+export const deg = x => `${abs(x - Math.round(x)) < 1e-6 ? show(x, 0) : show(x, 1) + (Number.isInteger(round(x, 1)) ? '.0' : '')}°`;

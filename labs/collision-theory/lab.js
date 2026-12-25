@@ -8,7 +8,7 @@ const pct = x => x >= .995 ? 100 : x >= .1 ? Math.round(x * 100) : sig(x * 100, 
 
 function build(view) {
   const box = el('div', {style: 'display:flex;flex-wrap:wrap'}), a = el('div', {style: 'flex:1.5 1 380px;min-width:0;position:relative'}), b = el('div', {style: 'flex:1 1 280px;min-width:0'}), narrow = view.clientWidth < 660; box.append(a, b); view.append(box);
-  s3 = stage3d(a, {bg: '#141f38', eye: [1.5, 1.2, narrow ? 5.9 : 7.1], look: [0, narrow ? -.32 : -.2, 0], near: 4, far: 14, label: '3D box of moving particles. Drag to look around.'});
+  s3 = stage3d(a, {bg: '#141f38', eye: [1.5, 1.2, view.clientWidth < 440 ? 5.9 : a.clientWidth < 480 ? 7.1 : narrow ? 7.6 : 9], look: [0, narrow ? -.32 : -.2, 0], near: 4, far: 14, label: '3D box of moving particles. Drag to look around.'});
   if (s3) { const high = view.clientWidth < 440 ? 230 : narrow ? 300 : 440; s3.dom.parentElement.style.height = high + 'px'; const m = new Matrix4(), g = new Group(); s3.scene.add(g); s3.hemi.intensity = 1.9;
     g.add(new LineSegments(new EdgesGeometry(new BoxGeometry(...BOX)), new LineBasicMaterial({color: '#7f93b8'})));
     balls = new InstancedMesh(new SphereGeometry(R, 20, 14), paint('#fff', {roughness: .35}), N); cubes = new InstancedMesh(new BoxGeometry(CUBE * .95, CUBE * .95, CUBE * .95), paint('#fff', {roughness: .6}), 64); for (const o of [balls, cubes]) { o.frustumCulled = false; for (let i = 0; i < o.count; i++) { o.setMatrixAt(i, m); o.setColorAt(i, INK[1]); } g.add(o); }
