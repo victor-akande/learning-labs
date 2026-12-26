@@ -1,20 +1,7 @@
 // Shared lab kit. A lab is a config object; this file builds the page around it.
-export const C = {ink:'#16233d',mute:'#4f5d76',line:'#c5d0de',blue:'#1f6fc4',orange:'#d9480f',amber:'#eda100',ok:'#1b7a3d',bad:'#b3261e',
-  blueSoft:'#d5e5f6',orangeSoft:'#fadccf',amberSoft:'#fdeec6'};
-export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-export function el(tag, props = {}, ...kids) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false) continue;
-    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else if (k in n && k !== 'list' && k !== 'form') n[k] = v;
-    else n.setAttribute(k, v === true ? '' : v);
-  }
-  n.append(...kids.flat().filter(x => x != null));
-  return n;
-}
-import {parseAnswer, matches, round, mix} from './num.js';
+import {C, calm, el, button, LOOK} from './base.js'; import {openLook, listenButton} from './look.js'; import {checkPanel, checksOf, practisePanel, selfTest, stepItem, stepList as stepsOf} from './check.js'; import {openShare, askedCard, unpack} from './share.js'; import {judge as mark} from './answer.js';
+export {C, calm, el};
+import {matches, round, mix} from './num.js';
 export * from './num.js';
 
 // Older school devices have no rounded rectangles on a canvas: draw square corners there.
@@ -24,12 +11,12 @@ if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prot
 export function canvas(parent, height, draw, label) {
   const c = el('canvas', {role: 'img'}); c.setAttribute('aria-label', label); parent.append(c);
   const ctx = c.getContext('2d'); let w = 0, h = 0, queued = false;
-  const paint = () => { queued = false; if (!w) return; const r = devicePixelRatio || 1;
-    ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, w, h); draw(ctx, w, h); };
-  const fit = () => { w = parent.clientWidth; h = typeof height === 'function' ? height(w) : height; const r = devicePixelRatio || 1;
+  const paint = () => { queued = false; if (!w) return; const r = dpr();
+    ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, w, h); draw(ctx, w, h); }; const dpr = () => (devicePixelRatio || 1) * (Number(parent.closest('.view')?.style.zoom) || 1);
+  const fit = () => { w = parent.clientWidth; h = typeof height === 'function' ? height(w) : height; const r = dpr();
     c.width = Math.round(w * r); c.height = Math.round(h * r); c.style.height = h + 'px'; paint(); };
   new ResizeObserver(fit).observe(parent);
-  return {c, fit, redraw() { if (!queued) { queued = true; requestAnimationFrame(paint); } }, describe(t) { c.setAttribute('aria-label', t); }};
+  addEventListener('bigpicture', fit); addEventListener('hush', () => { if (w) paint(); }); return {c, fit, redraw() { if (!queued) { queued = true; requestAnimationFrame(paint); } }, describe(t) { c.setAttribute('aria-label', t); }};
 }
 export function text(ctx, s, x, y, {size = 15, bold, color = C.ink, align = 'left', base = 'alphabetic'} = {}) {
   ctx.font = `${bold ? 700 : 400} ${size}px Lexend, Verdana, sans-serif`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, x, y);
@@ -73,10 +60,10 @@ export function plane(ctx, box, {x0 = -10, x1 = 10, y0 = -10, y1 = 10, step, yst
 }
 /** Lets a student drag points on a canvas with a mouse, finger or pen. grab(x, y) returns a handle name or null; move(handle, x, y) uses it. */
 export function draggable(c, {grab, move, drop}) {
-  let held = null; const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let held = null; const at = e => { const r = c.getBoundingClientRect(), k = c.clientWidth / r.width || 1; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
   c.addEventListener('pointerdown', e => { held = grab(...at(e)); if (held != null) { c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; e.preventDefault(); } });
   c.addEventListener('pointermove', e => { if (held != null) move(held, ...at(e)); else if (e.pointerType === 'mouse') c.style.cursor = grab(...at(e)) != null ? 'grab' : ''; });
-  c.addEventListener('touchstart', e => { const r = c.getBoundingClientRect(), q = e.touches[0]; if (grab(q.clientX - r.left, q.clientY - r.top) != null) e.preventDefault(); }, {passive: false});
+  c.addEventListener('touchstart', e => { if (grab(...at(e.touches[0])) != null) e.preventDefault(); }, {passive: false});
   for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { if (held != null) { held = null; c.style.cursor = ''; drop?.(); } });
 }
 /** Filled dot with a white ring: the standard look for something you can drag. */
@@ -100,44 +87,48 @@ export async function lab(cfg) {
   const defaults = Object.fromEntries(cfg.controls.map(c => [c.id, c.value])), S = {...defaults}, widgets = {};
   const start0 = cfg.classStart?.[CLASS]; if (start0) { Object.assign(defaults, start0); Object.assign(S, start0); }
   const lim = (v, k) => typeof v === 'function' ? v(k) : v;
-  const clean = (c, v) => {
-    if (c.type === 'range') { v = Number(v); if (!Number.isFinite(v)) return S[c.id]; const lo = lim(c.min, S), st = c.step || 1;
-      return round(Math.min(lim(c.max, S), Math.max(lo, lo + Math.round((v - lo) / st) * st)), 6); }
+  const clean = (c, v, S0 = S) => {
+    if (c.type === 'range') { v = Number(v); if (!Number.isFinite(v)) return S0[c.id]; const lo = lim(c.min, S0), st = c.step || 1;
+      return round(Math.min(lim(c.max, S0), Math.max(lo, lo + Math.round((v - lo) / st) * st)), 6); }
     if (c.type === 'check') return v === true || v === '1' || v === 'true';
     if (c.type === 'text') return String(v ?? '').slice(0, c.max || 60);
     return c.options.some(o => o[0] === v) ? v : c.value;
   };
   const readHash = () => { const q = new URLSearchParams(location.hash.slice(1)), out = {}; for (const [k, v] of q) if (Object.hasOwn(byId, k)) out[k] = v; return out; };
+  const extra = new URLSearchParams(location.hash.slice(1)), asked = unpack(extra.get('~ask') || ''), plain = extra.has('~plain');
 
+  const big = button('Big picture', () => size(true)), shut = button('Close big picture', () => size(false), 'shut'); shut.hidden = true;
   document.title = `${cfg.title} – Learning labs`;
   const stage = el('div', {className: 'stage ' + (cfg.paper || '')}), view = el('div', {className: 'view'}), actions = el('div', {className: 'actions'}),
-    status = el('p', {className: 'status', role: 'status'}), out = el('dl', {className: 'readouts'}), delta = el('p', {className: 'delta', hidden: true}), guide = stepList(), story = el('div', {className: 'story', hidden: true});
-  stage.append(view, actions, status, out, delta, guide.box);
-  const panel = el('section', {className: 'panel controls'}, el('h2', {}, 'Change the variables'));
+    status = el('p', {className: 'status', role: 'status'}), out = el('dl', {className: 'readouts'}), delta = el('p', {className: 'delta', hidden: true}), guide = stepList(), story = el('div', {className: 'story', hidden: true}), work = el('section', {className: 'panel work'});
+  const slot = el('div', {className: 'slot', hidden: true}); stage.append(view, slot, actions, status, out, delta);
+  const main5 = el('div', {}), rest = el('div', {}), moreCount = el('summary', {}), more = el('details', {className: 'more'}, moreCount, rest), panel = el('section', {className: 'panel controls'}, el('h2', {}, 'Change the variables'), main5, more);
   document.body.append(el('div', {className: 'wrap'},
-    el('nav', {className: 'top'}, el('a', {href: CLASS ? `../../${CLASS}/` : '../../'}, CLASS ? '← Back to your class' : '← All labs'), el('span', {className: 'level'}, cfg.level)),
+    el('nav', {className: 'top'}, el('a', {href: CLASS ? `../../${CLASS}/` : '../../'}, CLASS ? '← Back to your class' : '← All labs'), el('span', {className: 'level'}, cfg.level), el('span', {className: 'tools'}, listenButton(), big, button('Display', openLook), button('Share', () => openShare({title: cfg.title, settings: query, tabs: tabs.map(t => [t.id, t.name]), tab: tabNow.id})))),
     el('main', {}, el('h1', {}, cfg.title), el('p', {className: 'lead'}, cfg.lead),
-      cfg.refs ? el('p', {className: 'refs'}, 'Look it up: ', cfg.refs.map(([slug, name, hash]) => el('a', {href: `../${slug}/${keep}${hash ? '#' + hash : ''}`}, name))) : null, story,
-      el('div', {className: 'bench'}, el('div', {}, stage), el('div', {}, panel)), el('div', {className: 'below'}))));
+      cfg.refs ? el('p', {className: 'refs'}, 'Look it up: ', cfg.refs.map(([slug, name, hash]) => el('a', {href: `../${slug}/${keep}${hash ? '#' + hash : ''}`}, name))) : null, asked.length ? askedCard(asked) : null, story,
+      el('div', {className: 'bench'}, el('div', {}, stage, work), el('div', {}, panel)))));
   let shown = {}, base = null;
   const name = (c, v) => c.type === 'check' ? (v ? 'on' : 'off') : c.type === 'range' ? `${String(v).replace('-', '−')}${c.unit ? ' ' + c.unit : ''}` : c.type === 'text' ? v || 'empty' : c.options.find(o => o[0] === v)?.[1] ?? v;
   /** One line that links the variable just moved to every result it moved. A drag counts as one change. */
   const explain = (before, was, changed) => { const now = performance.now(), key = changed.join();
     if (!base || base.key !== key || now - base.at > 1500) base = {key, S: before, out: was}; base.at = now;
     const moved = cfg.controls.filter(c => S[c.id] !== base.S[c.id] && (!c.showIf || c.showIf(S))), fx = Object.entries(shown).filter(([k, v]) => k in base.out && String(base.out[k]) !== String(v));
-    delta.hidden = cfg.noDelta || !moved.length || moved.length > 2 || !Object.keys(base.out).length; if (delta.hidden) return;
+    delta.hidden = cfg.noDelta || hushed || !moved.length || moved.length > 2 || !Object.keys(base.out).length; if (delta.hidden) return;
     delta.replaceChildren(el('strong', {}, 'What changed: '), moved.map(c => `${c.label.replace(/…$/, '')} ${name(c, base.S[c.id])} → ${name(c, S[c.id])}`).join(', '),
       fx.length ? el('span', {}, '. So ', fx.flatMap(([k, v], i) => [i ? '; ' : '', `${k}: `, el('s', {}, String(base.out[k])), ' → ', el('b', {}, String(v))]), '.') : '. The results above stayed the same.'); };
-  const below = document.querySelector('.below'), [left, right] = document.querySelector('.bench').children;
+  const bench = document.querySelector('.bench'); let hushed = plain;
+  /** Covers the results while a student is still working something out. */
+  const hush = on => { hushed = on || plain; stage.classList.toggle('hush', hushed); if (hushed) delta.hidden = true; for (const n of [status, out]) n.setAttribute('aria-hidden', hushed); if (api.hushed !== hushed) { api.hushed = hushed; dispatchEvent(new Event('hush')); } };
 
-  const api = {S, view, C,
+  const api = {S, view, C, hushed: plain, asking: null,
     status(t) { if (status.textContent !== t) status.textContent = t; },
     readouts(o) { shown = o; const k = Object.entries(o); if (out.children.length !== k.length) out.replaceChildren(...k.map(() => el('div', {}, el('dt'), el('dd'))));
       k.forEach(([a, b], i) => { const [dt, dd] = out.children[i].children; if (dt.textContent !== a) dt.textContent = a; if (dd.textContent !== String(b)) dd.textContent = b; }); },
     set(vals, quiet) { const before = {...S};
       for (const c of cfg.controls) if (c.id in vals) S[c.id] = clean(c, vals[c.id]);
       cfg.fix?.(S, before); for (const c of cfg.controls) S[c.id] = clean(c, S[c.id]);
-      sync(); const changed = Object.keys(S).filter(k => S[k] !== before[k]), was = {...shown}; if (!quiet) { refresh(changed); if (changed.length) explain(before, was, changed); } },
+      sync(); const changed = Object.keys(S).filter(k => S[k] !== before[k]), was = {...shown}; if (changed.length) remember(before, changed.join()); if (!quiet) { refresh(changed); if (changed.length) explain(before, was, changed); } },
     button(label, fn, cls) { const b = el('button', {type: 'button', className: cls || '', onclick: fn}, label); actions.append(b); return b; }};
 
   for (const c of cfg.controls) {
@@ -162,69 +153,76 @@ export async function lab(cfg) {
       put = v => r.forEach(([k, i]) => { i.checked = k === v; i.parentElement?.classList.toggle('on', k === v); });
     }
     if (c.help) box.append(el('small', {}, c.help));
-    panel.append(box); widgets[c.id] = {box, put};
+    widgets[c.id] = {box, put, home: null};
   }
-  const sync = () => { for (const c of cfg.controls) { widgets[c.id].put(S[c.id]); widgets[c.id].box.hidden = c.showIf ? !c.showIf(S) : false; } };
+  /** Shows the first five controls that apply. The others wait behind “More controls”. A control in use never moves. */
+  const place = () => { const live = cfg.controls.filter(c => !widgets[c.id].box.hidden), room = cfg.main || 5, first = live.filter(c => !c.more).slice(0, room), last = live.filter(c => !first.includes(c)); if (last.length === 1 && !last[0].more) first.push(last.pop());
+    const put = (list, home) => { let prev = null; for (const c of list) { const w = widgets[c.id]; if (w.home !== home && !(w.home && w.box.contains(document.activeElement) && document.activeElement.type === 'range')) { prev ? prev.after(w.box) : home.prepend(w.box); w.home = home; } if (w.home === home) prev = w.box; } };
+    put(first, main5); put(last, rest); for (const c of cfg.controls) if (!widgets[c.id].home) { rest.append(widgets[c.id].box); widgets[c.id].home = rest; } const n = live.filter(c => widgets[c.id].home === rest).length; more.hidden = !n; const t = `More controls (${n})`; if (moreCount.textContent !== t) moreCount.textContent = t; };
+  const sync = () => { for (const c of cfg.controls) { widgets[c.id].put(S[c.id]); widgets[c.id].box.hidden = c.showIf ? !c.showIf(S) : false; } place(); };
+  // Undo and redo. One drag counts as one step.
+  const past = [], future = []; let lastEdit = {key: '', at: 0}, travelling = false; const undo = button('Undo', () => travel(past, future)), redo = button('Redo', () => travel(future, past));
+  const remember = (before, key) => { const now = performance.now(); if (travelling) return; if (key !== lastEdit.key || now - lastEdit.at > 800) { past.push(before); if (past.length > 60) past.shift(); future.length = 0; } lastEdit = {key, at: now}; marks(); }, marks = () => { undo.disabled = !past.length; redo.disabled = !future.length; };
+  const travel = (from, to) => { if (!from.length) return; to.push({...S}); travelling = true; api.set(from.pop()); travelling = false; lastEdit.key = ''; delta.hidden = true; marks(); };
+  const query = () => { const q = {}; for (const k in S) if (S[k] !== defaults[k]) q[k] = S[k] === true ? 1 : S[k] === false ? 0 : S[k]; return q; };
   let timer; const refresh = changed => { cfg.update(api, changed);
-    guide.show(cfg.working?.(S), changed);
-    clearTimeout(timer); timer = setTimeout(() => { const q = new URLSearchParams();
-      for (const k in S) if (S[k] !== defaults[k]) q.set(k, S[k] === true ? 1 : S[k] === false ? 0 : S[k]);
-      history.replaceState(null, '', q.size ? '#' + q : location.pathname + location.search); }, 250); };
-
-  const said = el('span', {className: 'note', role: 'status'});
-  panel.append(el('div', {className: 'bar'},
-    el('button', {type: 'button', className: 'quiet', onclick: () => api.set(defaults)}, 'Reset'),
-    el('button', {type: 'button', className: 'quiet', onclick: async () => { await new Promise(r => setTimeout(r, 300));
-      try { await navigator.clipboard.writeText(location.href); said.textContent = 'Link copied. It opens with these settings.'; }
-      catch { said.textContent = 'Copy the address bar: it holds these settings.'; } }}, 'Copy link to this setup')), said);
+    guide.show(cfg.working?.(S), changed); checker.update();
+    clearTimeout(timer); timer = setTimeout(() => { const q = new URLSearchParams(query()); for (const [k, v] of extra) if (k[0] === '~') q.set(k, v); const h = q.toString(); history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); }, 250); };
+  panel.append(el('div', {className: 'bar'}, undo, redo, button('Reset', () => api.set(defaults)))); marks();
   if (cfg.presets) panel.after(el('section', {className: 'panel'}, el('h2', {}, 'Start from an example'),
     el('div', {className: 'seg'}, cfg.presets.map(([n, v]) => el('button', {type: 'button', className: 'quiet', onclick: () => { story.hidden = true; api.set({...defaults, ...v}); delta.hidden = true; }}, n)))));
-  const top = () => document.querySelector('h1').scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'});
-  const tell = s => { story.replaceChildren(el('strong', {}, s.title), el('p', {}, s.story), s.ask ? el('p', {}, el('b', {}, 'Your job: '), s.ask) : '', el('button', {type: 'button', className: 'quiet', onclick: () => { story.hidden = true; }}, 'Close')); story.hidden = false; api.set({...defaults, ...s.set}); delta.hidden = true; top(); };
-  const real = scenes.length ? el('section', {className: 'panel'}, el('h2', {}, 'Real-life situations'), el('div', {className: 'scenes'}, scenes.map(s => el('button', {type: 'button', className: 'scene', onclick: () => tell(s)}, el('strong', {}, s.title), el('span', {}, s.story))))) : null;
+  const top = () => { const r = stage.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .4) (story.hidden ? stage : story).scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
+  const tell = s => { story.replaceChildren(el('strong', {}, s.title), el('p', {}, s.story), s.ask ? el('p', {}, el('b', {}, 'Your job: '), s.ask) : '', button('Close', () => { story.hidden = true; })); story.hidden = false; api.set({...defaults, ...s.set}); delta.hidden = true; story.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
+  const load = v => { story.hidden = true; api.set({...defaults, ...v}); delta.hidden = true; top(); };
 
-  const asks = taskPanel(tasks, v => { story.hidden = true; api.set({...defaults, ...v}); delta.hidden = true; top(); }, v => cfg.working?.({...defaults, ...v})), results = cfg.runs ? runPanel(cfg, api) : null;
-  // Wide screens use the space beside the controls. Narrow ones put these after everything else.
-  const narrow = matchMedia('(max-width:900px)'), place = () => { if (real) (narrow.matches ? below : left).append(real); (narrow.matches ? below : left).append(asks); if (results) (narrow.matches ? below : right).append(results); }; narrow.addEventListener('change', place); place();
+  // The tabs under the picture. Only one is open at a time, so the page stays short.
+  const makers = forClass(cfg.practice), openSteps = n => { go('steps'); guide.open(n); };
+  const checker = checkPanel({cfg, api, S, results: () => shown, hush, openSteps}), drill = makers.length ? practisePanel({cfg, api, defaults, makers, hush, top, slot, code: extra.get('~set')}) : null;
+  const tabs = [cfg.working && !plain ? {id: 'steps', name: 'Steps', box: guide.box} : null, {id: 'check', name: 'Check my answer', box: checker.box, open: () => checker.open(), leave: () => checker.leave()}, drill ? {id: 'practise', name: 'Practise', box: drill.box, open: drill.open, leave: drill.leave} : null,
+    tasks.length ? {id: 'questions', name: 'Questions', box: taskPanel(tasks, load, v => cfg.working?.({...defaults, ...v}))} : null, scenes.length ? {id: 'real', name: 'Real life', box: el('div', {}, el('h2', {}, 'Real-life situations'), el('p', {className: 'note'}, 'Choose one. The lab sets itself up for it.'), el('div', {className: 'scenes'}, scenes.map(s => el('button', {type: 'button', className: 'scene', onclick: () => tell(s)}, el('strong', {}, s.title), el('span', {}, s.story)))))} : null, cfg.runs ? {id: 'results', name: 'My results', box: runPanel(cfg, api)} : null].filter(Boolean);
+  let tabNow = {}; const strip = el('div', {className: 'tabs', role: 'tablist'}, tabs.map((t, i) => { t.tab = el('button', {type: 'button', role: 'tab', id: 'tab-' + t.id, onclick: () => go(t.id), onkeydown: e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { const x = tabs[(i + d + tabs.length) % tabs.length]; go(x.id); x.tab.focus(); } }}, t.name); t.tab.setAttribute('aria-controls', 'pane-' + t.id); t.pane = el('div', {id: 'pane-' + t.id, role: 'tabpanel', className: 'pane', hidden: true}, t.box); t.pane.setAttribute('aria-labelledby', 'tab-' + t.id); return t.tab; }));
+  const go = id => { const t = tabs.find(x => x.id === id) || tabs[0]; if (t === tabNow) return; const was = tabNow; tabNow = t; was.leave?.(); for (const x of tabs) { x.pane.hidden = x !== t; x.tab.setAttribute('aria-selected', x === t); x.tab.tabIndex = x === t ? 0 : -1; } t.open?.(); }; work.append(strip, ...tabs.map(t => t.pane)); api.tab = go;
+
+  // Big picture: the picture fills the screen, for a class board or a small phone.
+  const size = on => { bench.classList.toggle('big', on); document.body.classList.toggle('still', on); shut.hidden = !on; view.style.zoom = ''; if (on && !view.querySelector('.three')) { const w = view.clientWidth, h = view.clientHeight; view.style.zoom = Math.max(1, Math.min(1.9, w / 760, (innerHeight - 190) / h)).toFixed(2); } dispatchEvent(new Event('bigpicture')); if (on) bench.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && bench.classList.contains('big')) size(false); else if (bench.classList.contains('big')) dispatchEvent(new Event('bigpicture')); }); addEventListener('keydown', e => { if (e.key === 'Escape' && bench.classList.contains('big')) size(false); }); bench.append(shut);
   // Look-up links show only when that lab is on the site.
   if (cfg.refs) fetch('../../labs.json').then(r => r.json()).then(d => { const on = new Set(d.labs.map(l => l.slug)), row = document.querySelector('.refs'); [...row.children].forEach((n, i) => { if (!on.has(cfg.refs[i][0])) n.remove(); }); row.hidden = !row.children.length; }).catch(() => {});
   if (document.fonts) await Promise.all([document.fonts.load('16px Lexend'), document.fonts.load('700 16px Lexend')]).catch(() => {});
-  cfg.start(api); api.set(readHash(), true); refresh(Object.keys(S));
+  sync(); cfg.start(api); api.set(readHash(), true); past.length = 0; marks(); refresh(Object.keys(S)); if (!cfg.checks && !checksOf(cfg, S, shown).length) tabs.find(t => t.id === 'check').tab.hidden = true; more.open = cfg.controls.some(c => widgets[c.id].home === rest && S[c.id] !== defaults[c.id] && !widgets[c.id].box.hidden); go(extra.get('~tab') || tabs[0].id); if (plain) hush(true);
   addEventListener('hashchange', () => api.set({...defaults, ...readHash()}));
-  document.body.dataset.ready = '1'; return api;
+  window.labTest = () => selfTest({cfg, defaults, clean, makers: cfg.practice || []}); document.body.dataset.ready = '1'; return api;
 }
 
 /** Worked steps. A step is a string, or {do, maths, why}. Steps appear one at a time and mark themselves when a variable changes them. */
 function stepList() {
-  const list = el('ol', {className: 'steps'}), next = el('button', {type: 'button'}, 'Show the first step'), all = el('button', {type: 'button', className: 'quiet'}, 'Show every step'), hide = el('button', {type: 'button', className: 'quiet'}, 'Hide the steps'),
-    box = el('section', {className: 'solve'}, el('h2', {}, 'Step-by-step solution'), el('p', {className: 'note'}, 'Predict first. Then reveal one step at a time and move a slider to see which steps change.'), list, el('div', {className: 'bar'}, next, all, hide));
+  const list = el('ol', {className: 'steps'}), next = el('button', {type: 'button', className: 'main'}, 'Show the first step'), all = button('Show every step', () => { seen = 99; paint(); }), hide = button('Hide the steps', () => { seen = 0; paint(); }), empty = el('p', {className: 'note'}, 'There is nothing to work out with these settings.'),
+    box = el('section', {className: 'solve'}, el('h2', {}, 'Step-by-step solution'), el('p', {className: 'note'}, 'Predict first. Then reveal one step at a time and move a slider to see which steps change.'), list, empty, el('div', {className: 'bar'}, next, all, hide));
   let steps = [], seen = 0, old = [];
-  const paint = () => { [...list.children].forEach((li, i) => { li.hidden = i >= seen; }); next.hidden = seen >= steps.length; all.hidden = seen >= steps.length; hide.hidden = !seen; next.textContent = seen ? 'Show the next step' : 'Show the first step'; };
-  next.onclick = () => { seen++; paint(); }; all.onclick = () => { seen = 99; paint(); }; hide.onclick = () => { seen = 0; paint(); };
-  return {box, show(w, changed) { box.hidden = !w?.length; if (box.hidden) return; const plain = w.map(x => JSON.stringify(x)), same = old.length === plain.length; steps = w;
-    list.replaceChildren(...w.map((x, i) => stepItem(x, changed.length && same && old[i] !== plain[i]))); old = plain; paint(); }};
+  const paint = () => { [...list.children].forEach((li, i) => { li.hidden = i >= seen; }); next.hidden = seen >= steps.length; all.hidden = seen >= steps.length; hide.hidden = !seen || !steps.length; empty.hidden = steps.length > 0; next.textContent = seen ? 'Show the next step' : 'Show the first step'; };
+  next.onclick = () => { seen++; paint(); };
+  return {box, open(n) { seen = Math.max(seen, n); paint(); }, show(w, changed) { steps = w || []; const plain = steps.map(x => JSON.stringify(x)), same = old.length === plain.length;
+    list.replaceChildren(...steps.map((x, i) => stepItem(x, changed.length && same && old[i] !== plain[i]))); old = plain; paint(); }};
 }
-function stepItem(x, fresh) { const o = typeof x === 'string' ? {do: x} : x; return el('li', {className: fresh ? 'fresh' : ''}, el('span', {}, o.do), o.maths ? el('b', {className: 'maths'}, o.maths) : null, o.why ? el('small', {}, o.why) : null); }
 
 function taskPanel(tasks, setup, solve) {
-  const box = el('section', {className: 'panel'}, el('h2', {}, 'Predict, test, explain'));
+  const box = el('div', {}, el('h2', {}, 'Predict, test, explain'));
   tasks.forEach((t, i) => {
     // Authoring mistakes show up as console errors, which the browser test treats as failures.
     const clash = (t.traps || []).find(([x]) => x === t.answer || (typeof x === 'number' && matches(x, t.answer, t.tol)));
     if (clash) console.error(`Question ${i + 1}: a trap matches the correct answer`);
     if (t.options && [t.answer, ...(t.traps || []).map(x => x[0])].some(x => !t.options.includes(x))) console.error(`Question ${i + 1}: an answer or trap is not one of the options`);
     const say = el('output'), reply = (ok, msg) => { say.className = ok ? 'good' : 'poor'; say.textContent = (ok ? '✓ Correct. ' : '✗ Not yet. ') + msg; };
-    const judge = v => { if (v === t.answer || (typeof t.answer === 'number' && matches(v, t.answer, t.tol))) return reply(true, t.why);
-      const trap = (t.traps || []).find(([x]) => x === v || (typeof x === 'number' && matches(v, x, t.tol))); reply(false, trap ? trap[1] : t.hint); };
+    const choose = v => v === t.answer ? reply(true, t.why) : reply(false, (t.traps || []).find(([x]) => x === v)?.[1] || t.hint);
+    // "30%" counts as 30 when the question asks for a percentage.
+    const unit = t.unit || (typeof t.answer === 'number' && t.answer > 1 && /percent|per cent|%/i.test(t.q) ? '%' : undefined);
     const form = t.options
-      ? el('div', {className: 'seg'}, mix(t.options, t.q).map(o => el('button', {type: 'button', className: 'quiet', onclick: () => judge(o)}, o)))
+      ? el('div', {className: 'seg'}, mix(t.options, t.q).map(o => button(o, () => choose(o))))
       : (() => { const inp = el('input', {type: 'text', autocomplete: 'off', inputMode: 'text'}); inp.setAttribute('aria-label', `Your answer to question ${i + 1}`);
-          return el('form', {onsubmit: e => { e.preventDefault(); let v = parseAnswer(inp.value);
-            // "30%" counts as 30 when the question asks for a percentage.
-            if (/%\s*$/.test(inp.value) && t.answer > 1 && /percent|per cent|%/i.test(t.q)) v = round(v * 100, 10);
-            Number.isNaN(v) ? (say.className = 'poor', say.textContent = 'Type a number, a fraction like 3/8, or a percentage.') : judge(v); }}, inp, t.unit || '', el('button', {}, 'Check')); })();
+          return el('form', {onsubmit: e => { e.preventDefault(); const r = mark(inp.value, {answer: t.answer, unit, tol: t.tol ?? .01, traps: t.traps});
+            if (r.unread) { say.className = 'poor'; say.textContent = r.msg; } else r.ok ? reply(true, r.msg + t.why) : reply(false, r.msg || t.hint); }}, inp, t.unit || '', el('button', {className: 'main'}, 'Check')); })();
     box.append(el('div', {className: 'task'}, el('p', {}, el('strong', {}, `${i + 1}. `), t.q), form, say,
-      (() => { const sol = t.steps || (t.setup && t.steps !== false ? solve(t.setup) : null), list = sol ? el('ol', {className: 'steps', hidden: true}, sol.map(x => stepItem(x))) : null;
+      (() => { const sol = t.steps || (t.setup && t.steps !== false ? solve(t.setup) : null), list = sol ? stepsOf(sol) : null; if (list) list.hidden = true;
         return [list, el('div', {className: 'bar'}, t.setup ? el('button', {type: 'button', className: 'quiet', onclick: () => setup(t.setup)}, 'Set this up in the lab') : null,
           list ? el('button', {type: 'button', className: 'quiet', onclick: e => { list.hidden = !list.hidden; e.target.textContent = list.hidden ? 'Show the full solution' : 'Hide the solution'; }}, 'Show the full solution') : null)]; })()));
   });
@@ -239,7 +237,7 @@ function runPanel(cfg, api) {
       el('a', {href: url, download: 'lab-results.csv'}).click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}, 'Download results'),
     wipe = el('button', {type: 'button', className: 'quiet', onclick: () => { rows.length = 0; draw(); }}, 'Clear'),
     table = el('div', {className: 'scroll'}, el('table', {}, el('thead', {}, el('tr', {}, ['Run', ...cfg.runs.columns].map(c => el('th', {scope: 'col'}, c)))), body));
-  const box = el('section', {className: 'panel'}, el('h2', {}, 'Your results'), empty, table,
-    el('div', {className: 'bar'}, el('button', {type: 'button', onclick: () => { rows.push(cfg.runs.take(api)); draw(); }}, 'Save this run'), csv, wipe));
+  const box = el('div', {}, el('h2', {}, 'My results'), empty, table,
+    el('div', {className: 'bar'}, el('button', {type: 'button', className: 'main', onclick: () => { rows.push(cfg.runs.take(api)); draw(); }}, 'Save this run'), csv, wipe));
   draw(); return box;
 }

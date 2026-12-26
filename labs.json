@@ -4,37 +4,43 @@
    "id": "maths/p7",
    "subject": "Maths",
    "name": "P7",
-   "note": "Number, algebra, ratio, 3D shapes, chance and data"
+   "note": "Number, algebra, ratio, 3D shapes, chance and data",
+   "age": "About age 11"
   },
   {
    "id": "maths/s3",
    "subject": "Maths",
    "name": "S3",
-   "note": "National 5 lines, factorising, quadratics and percentages"
+   "note": "National 5 lines, factorising, quadratics and percentages",
+   "age": "About age 14"
   },
   {
    "id": "maths/year-9-higher",
    "subject": "Maths",
    "name": "Year 9 Higher",
-   "note": "Algebra, trigonometry, statistics and probability"
+   "note": "Algebra, trigonometry, statistics and probability",
+   "age": "About age 13 to 14"
   },
   {
    "id": "maths/gcse-foundation",
    "subject": "Maths",
    "name": "GCSE Foundation",
-   "note": "Written methods, percentages, ratio, area and transformations"
+   "note": "Written methods, percentages, ratio, area and transformations",
+   "age": "About ages 14 to 16"
   },
   {
    "id": "chemistry/s3",
    "subject": "Chemistry",
    "name": "S3",
-   "note": "Practical skills, states, rates, formulae, moles and solutions"
+   "note": "Practical skills, states, rates, formulae, moles and solutions",
+   "age": "About age 14"
   },
   {
    "id": "physics/s4",
    "subject": "Physics",
    "name": "S4",
-   "note": "National 5 electricity, heat and waves"
+   "note": "National 5 electricity, heat and waves",
+   "age": "About age 15"
   }
  ],
  "labs": [
