@@ -1,8 +1,12 @@
 import {lab, canvas, draggable, handle, tag, text, stacked, animate, calm, C, round, show} from '../../kit/kit.js';
-import {simplest, ends, decimal, percent, digits, raw, nearFraction, blocks, HOW, amt} from './model.js';
+import {simplest, ends, decimal, percent, digits, raw, nearFraction, blocks, HOW, amt, value as val} from './model.js';
+import {checks, practice} from './practice.js';
 const UNITS = [['£', '£'], ['GB', 'GB'], ['g', 'g'], ['min', 'min'], ['m', 'm']], INK = {[C.blue]: '#fff', [C.orange]: '#fff', [C.amber]: C.ink};
-let cv, btn, stop, t = 1, join = 0, G = {};
-const val = S => { const [n, d] = raw(S); return n / d; }, whole = S => S.big ? 2 : 1, isF = S => S.from === 'fraction', pcOf = S => round(100 * val(S), 4);
+let cv, api, btn, stop, t = 1, join = 0, G = {};
+let picture = ''; const say = t => { picture = t; cv.describe(api.hushed ? 'The picture is part hidden while you work.' : t); };
+/** Prints ? in place of a result while a student is still working. */
+const Q = t => api?.hushed ? '?' : t;
+const whole = S => S.big ? 2 : 1, isF = S => S.from === 'fraction', pcOf = S => round(100 * val(S), 4);
 const clear = (ctx, x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
 const line = (ctx, x0, y0, x1, y1, color = C.ink, width = 1.5, dash = []) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]); };
 /** A flat bracket with its label in the middle. dir −1 opens downwards (label above), 1 opens upwards (label below). */
@@ -19,7 +23,7 @@ const rows = S => { const u = blocks(pcOf(S)), need = new Set(u.map(x => x[0]));
 function drawSame(ctx, w, h, S) {
   const W = whole(S), l = 18, r = w - 18, sx = v => l + v / W * (r - l), [n, d] = raw(S), [a, b, g] = simplest(n, d), v = n / d, y = 32, bh = 40, ly = 114, sq = square(w, W), top = 152;
   G = {l, r, W, top, sq, bar: [y - 8, y + bh + 8], line: [ly - 20, ly + 22]};
-  text(ctx, `${show(n)}/${d}${join === 1 && g > 1 ? ` = ${a}/${b}` : ''} of ${W > 1 ? 'one bar' : 'the bar'}`, l, 20, {bold: 1, color: C.blue});
+  text(ctx, api.hushed && !isF(S) ? 'the bar' : `${show(n)}/${d}${join === 1 && g > 1 ? ` = ${a}/${b}` : ''} of ${W > 1 ? 'one bar' : 'the bar'}`, l, 20, {bold: 1, color: C.blue});
   clear(ctx, l, y, sx(v) - l, bh, C.blue); clear(ctx, sx(v), y, r - sx(v), bh, '#fff'); if (join && g > 1) { ctx.globalAlpha = Math.sin(join * Math.PI) * .4; clear(ctx, l, y, sx(v) - l, bh, '#fff'); ctx.globalAlpha = 1; }
   cuts(ctx, sx, y, bh, d, W, g);
   line(ctx, sx(v), y + bh, sx(v), ly, C.blue, 1.5, [4, 4]);
@@ -33,7 +37,8 @@ function drawSame(ctx, w, h, S) {
     clear(ctx, ox, top, sq, sq, '#fff'); clear(ctx, ox, top, cols * c, sq, C.blue); for (let i = 0; i < ones - 1e-9; i++) clear(ctx, ox + cols * c, top + i * c, c * Math.min(1, ones - i), c, C.amber);
     for (let i = 0; i <= 10; i++) { const q = i % 10 ? .75 : 1.5; line(ctx, ox + i * c, top, ox + i * c, top + sq, C.ink, q); line(ctx, ox, top + i * c, ox + sq, top + i * c, C.ink, q); } }
   const x = l + W * (sq + 10) + 8, room = w - x, tens = Math.floor(P / 10 + 1e-9), left = round(P - tens * 10, 1), sayPc = room > 140 ? percent(n, d) : percent(n, d).replace('≈ ', '');
-  text(ctx, sayPc, x, top + 26, {size: room < 90 ? 20 : 26, bold: 1, color: C.blue});
+  text(ctx, S.from === 'percentage' ? sayPc : Q(sayPc) + (api.hushed ? '%' : ''), x, top + 26, {size: room < 90 ? 20 : 26, bold: 1, color: C.blue});
+  if (api.hushed) { if (S.from === 'decimal') text(ctx, `decimal ${show(S.dec)}`, x, top + 52, {size: 14}); return; }
   if (room > 300) { // the whole chain in one line, when there is room
     let q = x + 16; const yy = top + 82, put = (s, gap = 14) => { text(ctx, s, q, yy, {size: 22, bold: 1}); q += ctx.measureText(s).width + gap; }, fr = (p, q0) => { ctx.font = '700 20px Lexend'; const k = Math.max(ctx.measureText(show(p)).width, ctx.measureText(String(q0)).width) / 2 + 2; stacked(ctx, show(p), String(q0), q + k, yy - 8, 20); q += 2 * k + 14; };
     fr(n, d); if (g > 1 && b > 1) { put('='); fr(a, b); } put(decimal(n, d).startsWith('≈') ? '' : '=', decimal(n, d).startsWith('≈') ? 0 : 14); put(decimal(n, d)); }
@@ -45,24 +50,24 @@ function drawOf(ctx, w, h, S) {
   brace(ctx, sx(0), sx(1), 34, -1, `${amt(A, S.unit)} altogether`, C.ink, w);
   if (isF(S)) { const {n, d} = S, cell = sx(1 / d) - sx(0), one = A / d, now = n * t; clear(ctx, l, y, r - l, bh, '#fff');
     clear(ctx, l, y, sx(now / d) - l, bh, C.blue); cuts(ctx, sx, y, bh, d, W, 1);
-    const label = amt(one, S.unit).replace('≈ ', ''); ctx.font = '700 14px Lexend'; const fits = ctx.measureText(label).width + 6 < cell; if (fits) for (let i = 0; i < d * W; i++) { const on = i + .5 < now; text(ctx, label, sx((i + .5) / d), y + bh / 2, {size: 14, bold: on, color: on ? '#fff' : C.mute, align: 'center', base: 'middle'}); }
-    if (t === 1 && n) brace(ctx, l, sx(n / d), y + bh + 16, 1, `${n} part${n > 1 ? 's' : ''} = ${amt(res, S.unit)}`.replace('= ≈', '≈'), C.blue, w);
-    text(ctx, `One part = ${amt(A, S.unit)} ÷ ${d} = ${amt(one, S.unit)}`.replace('= ≈', '≈'), w / 2, y + bh + 66, {size: small(w) ? 14 : 16, align: 'center'});
+    const label = amt(one, S.unit).replace('≈ ', ''); ctx.font = '700 14px Lexend'; const fits = ctx.measureText(label).width + 6 < cell; if (fits) for (let i = 0; i < d * W; i++) { const on = i + .5 < now; text(ctx, Q(label), sx((i + .5) / d), y + bh / 2, {size: 14, bold: on, color: on ? '#fff' : C.mute, align: 'center', base: 'middle'}); }
+    if (t === 1 && n) brace(ctx, l, sx(n / d), y + bh + 16, 1, `${n} part${n > 1 ? 's' : ''} = ${Q(amt(res, S.unit))}`.replace('= ≈', '≈'), C.blue, w);
+    text(ctx, `One part = ${api.hushed ? '?' : `${amt(A, S.unit)} ÷ ${d} = ${amt(one, S.unit)}`}`.replace('= ≈', '≈'), w / 2, y + bh + 66, {size: small(w) ? 14 : 16, align: 'center'});
     scale(ctx, sx, W, y + bh + 92, w); return handle(ctx, sx(v), y + bh / 2, C.blue); }
   // percentage: the whole bar, then the blocks, then the answer built from them
   const list = rows(S), used = blocks(pcOf(S)), u = b => amt(A * b / 100, S.unit), col = b => b >= 25 ? C.blue : b === 10 ? C.blue : b === 5 ? C.orange : C.amber;
   clear(ctx, l, y, r - l, 30, '#fff'); clear(ctx, l, y, sx(1) - l, 30, C.blueSoft); cuts(ctx, sx, y, 30, 10, W, 1); text(ctx, W > 1 ? 'Each part is 10%' : '100%, cut into ten blocks of 10%', l, y + 48, {size: 13, color: C.mute});
   const y0 = y + 62, by = y0 + list.length * 27 + 34; ctx.setLineDash([]);
-  list.forEach((b, i) => { const yy = y0 + i * 27; clear(ctx, l, yy, Math.max(3, sx(b / 100) - l), 20, col(b)); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.strokeRect(l, yy, Math.max(3, sx(b / 100) - l), 20); const x = b < 25 ? sx(.1) + 12 : l + 8, onBar = b >= 25; if (onBar && sx(b / 100) - l < 190) text(ctx, `${b}%  =  ${u(b)}`.replace('=  ≈', '≈'), sx(b / 100) + 8, yy + 11, {size: 14, base: 'middle'}); else text(ctx, `${b}%  =  ${HOW[b](amt(A, S.unit), k => k + '%')}${b === 100 ? '' : `  =  ${u(b)}`}`.replace('=  ≈', '≈'), x, yy + 11, {size: 14, base: 'middle', color: onBar ? '#fff' : C.ink}); });
+  list.forEach((b, i) => { const yy = y0 + i * 27; clear(ctx, l, yy, Math.max(3, sx(b / 100) - l), 20, col(b)); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.strokeRect(l, yy, Math.max(3, sx(b / 100) - l), 20); const x = b < 25 ? sx(.1) + 12 : l + 8, onBar = b >= 25; if (onBar && sx(b / 100) - l < 190) text(ctx, `${b}%  =  ${b === 100 ? u(b) : Q(u(b))}`.replace('=  ≈', '≈'), sx(b / 100) + 8, yy + 11, {size: 14, base: 'middle'}); else text(ctx, api.hushed && b < 100 ? `${b}%  =  ?` : `${b}%  =  ${HOW[b](amt(A, S.unit), k => k + '%')}${b === 100 ? '' : `  =  ${u(b)}`}`.replace('=  ≈', '≈'), x, yy + 11, {size: 14, base: 'middle', color: onBar ? '#fff' : C.ink}); });
   const all = []; let at = 0; for (const [b, k] of used) for (let i = 0; i < k; i++) { all.push([b, at]); at = round(at + b, 4); }
   const pos = t * all.length; line(ctx, l, by + 34, r, by + 34, C.ink, 1.5);
   all.forEach(([b, x0], i) => { const q = Math.max(0, Math.min(1, pos - i)); if (!q) return; const e = q * q * (3 - 2 * q), from = y0 + list.indexOf(b) * 27, X = l + (sx(x0 / 100) - l) * e, Y = from + (by - from) * e, bw = sx(b / 100) - l; clear(ctx, X, Y, bw, 20 + 14 * e, col(b)); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.strokeRect(X, Y, bw, 20 + 14 * e); if (q === 1 && bw > 38) text(ctx, `${b}%`, X + bw / 2, by + 17, {size: 13, bold: 1, color: INK[col(b)], align: 'center', base: 'middle'}); });
-  if (t === 1) at ? brace(ctx, l, sx(at / 100), by + 44, 1, `${show(at)}% = ${amt(res, S.unit)}`.replace('= ≈', '≈'), C.blue, w) : text(ctx, '0% is nothing', l, by + 24, {size: 14});
+  if (t === 1) at ? brace(ctx, l, sx(at / 100), by + 44, 1, `${show(at)}% = ${Q(amt(res, S.unit))}`.replace('= ≈', '≈'), C.blue, w) : text(ctx, '0% is nothing', l, by + 24, {size: 14});
   handle(ctx, sx(v), y + 15, C.blue);
 }
 function scale(ctx, sx, W, y, w) { line(ctx, sx(0), y, sx(W), y, C.mute, 1.5); for (let i = 0; i <= 4 * W; i += W > 1 && w < 420 ? 2 : 1) { line(ctx, sx(i / 4), y - 5, sx(i / 4), y + 5, C.mute); text(ctx, `${i * 25}%`, sx(i / 4), y + 20, {size: 12, color: C.mute, align: i ? i === 4 * W ? 'right' : 'center' : 'left'}); } }
 
-const play = api => { stop?.(); const {S} = api, same = S.mode === 'same'; if (same) join = 0; else t = 0; if (calm) { same ? join = 1 : t = 1; return cv.redraw(); }
+const play = () => { stop?.(); const {S} = api, same = S.mode === 'same'; if (same) join = 0; else t = 0; if (calm) { same ? join = 1 : t = 1; return cv.redraw(); }
   const time = same ? 1.2 : Math.min(4, .8 + .5 * (isF(S) ? S.n : blocks(pcOf(S)).reduce((a, x) => a + x[1], 0))); stop = animate(dt => { if (same) join = Math.min(1, join + dt / time); else t = Math.min(1, t + dt / time); cv.redraw(); return (same ? join : t) < 1; }); };
 
 /** Fractions in words of a sum: how to get the decimal, the percentage and the simplest form from each start. */
@@ -91,15 +96,16 @@ lab({title: 'Fractions, decimals and percentages', level: 'Maths · P7 and GCSE 
   controls: [
     {id: 'mode', type: 'choice', label: 'What do you want to explore?', value: 'same', options: [['same', 'One amount, three ways'], ['of', 'Part of an amount']]},
     {id: 'from', type: 'choice', label: 'Start from a…', value: 'fraction', options: [['fraction', 'fraction'], ['decimal', 'decimal'], ['percentage', 'percentage']]},
-    {id: 'big', type: 'check', label: 'Go past one whole', value: false, help: 'Lets you use amounts up to 2, or 200%.'},
+    {id: 'big', type: 'check', label: 'Go past one whole', value: false, more: true, help: 'Lets you use amounts up to 2, or 200%.'},
     {id: 'd', type: 'range', label: 'Bottom number: equal parts', min: 2, max: 100, value: 8, showIf: F},
     {id: 'n', type: 'range', label: 'Top number: parts shaded', min: 0, max: S => S.d * whole(S), value: 6, showIf: F},
     {id: 'dec', type: 'range', label: 'Decimal', min: 0, max: whole, step: .005, value: .75, showIf: S => S.from === 'decimal'},
     {id: 'pc', type: 'range', label: 'Percentage', min: 0, max: S => 100 * whole(S), step: .5, value: 75, unit: '%', showIf: S => S.from === 'percentage'},
     {id: 'amount', type: 'range', label: 'Whole amount', min: 1, max: 1000, value: 40, showIf: of},
-    {id: 'unit', type: 'choice', label: 'Unit', value: '£', options: UNITS, showIf: of},
-    {id: 'cmp', type: 'check', label: 'Compare with a percentage', value: false, showIf: S => !of(S)},
-    {id: 'pc2', type: 'range', label: 'Percentage to compare', min: 0, max: S => 100 * whole(S), step: .5, value: 70, unit: '%', showIf: S => !of(S) && S.cmp}],
+    {id: 'unit', type: 'choice', label: 'Unit', value: '£', options: UNITS, more: true, showIf: of},
+    {id: 'cmp', type: 'check', label: 'Compare with a percentage', value: false, more: true, showIf: S => !of(S)},
+    {id: 'pc2', type: 'range', label: 'Percentage to compare', min: 0, max: S => 100 * whole(S), step: .5, value: 70, unit: '%', more: true, showIf: S => !of(S) && S.cmp}],
+  checks, practice,
   fix(S) { const W = whole(S); S.n = Math.min(S.n, S.d * W); S.dec = Math.min(S.dec, W); S.pc = Math.min(S.pc, 100 * W); const v = val(S), tidy = (x, st, near) => { const k = Math.round(x / st) * st; return round(Math.abs(k - x) < 1e-9 ? k : Math.round(x / near) * near, 4); };
     if (S.from !== 'fraction') [S.n, S.d] = nearFraction(v); if (S.from !== 'decimal') S.dec = tidy(v, .005, .01); if (S.from !== 'percentage') S.pc = tidy(100 * v, .5, 1); },
   presets: [['Three eighths', {n: 3, d: 8}], ['0.2 is not 2%', {from: 'decimal', dec: .2, cmp: true, pc2: 2}], ['One third goes on for ever', {n: 1, d: 3}], ['120%', {big: true, from: 'percentage', pc: 120}], ['3/5 of £45', {mode: 'of', n: 3, d: 5, amount: 45}], ['35% of 180 g', {mode: 'of', from: 'percentage', pc: 35, amount: 180, unit: 'g'}]],
@@ -109,8 +115,8 @@ lab({title: 'Fractions, decimals and percentages', level: 'Maths · P7 and GCSE 
     {title: 'Match possession', story: 'A football match lasts 90 minutes. The screen says your team had the ball for 45% of it.', ask: 'Predict the number of minutes first. Which blocks build 45%? What percentage would give 60 minutes?', set: {mode: 'of', from: 'percentage', pc: 45, amount: 90, unit: 'min'}},
     {title: 'Two test scores', story: 'Aisha got 17 out of 20 in maths. She got 82% in science.', ask: 'Which score is better? Find how many marks out of 20 would have beaten 82% by the smallest amount.', set: {n: 17, d: 20, cmp: true, pc2: 82}},
     {title: 'Saving for a console', story: 'A games console costs £360. You have saved 65% of the price.', ask: 'How much have you saved, and how much is still to go? Drag the bar to see what you need for £306.', set: {mode: 'of', from: 'percentage', pc: 65, amount: 360}}],
-  start(api) { const {S} = api; cv = canvas(api.view, w => heightOf(w, S), (c, w, h) => S.mode === 'same' ? drawSame(c, w, h, S) : drawOf(c, w, h, S), 'Fraction bar, number line and 100-square');
-    btn = api.button('', () => play(api), 'main');
+  start(x) { api = x; const {S} = api; addEventListener('hush', () => { stop?.(); t = 1; join = 0; btn.disabled = api.hushed; say(picture); }); cv = canvas(api.view, w => heightOf(w, S), (c, w, h) => S.mode === 'same' ? drawSame(c, w, h, S) : drawOf(c, w, h, S), 'Fraction bar, number line and 100-square');
+    btn = api.button('', play, 'main');
     const at = x => Math.max(0, Math.min(G.W, (x - G.l) / (G.r - G.l) * G.W)), row = (y, b) => b && y > b[0] && y < b[1];
     draggable(cv.c, {grab: (x, y) => { if (of(S)) return row(y, G.bar) && Math.abs(x - (G.l + val(S) / G.W * (G.r - G.l))) < 60 ? 'bar' : null; if (row(y, G.bar)) return 'bar'; if (row(y, G.line)) return 'line'; const k = Math.floor((x - G.l) / (G.sq + 10)); return y > G.top && y < G.top + G.sq && x > G.l && k < G.W ? 'sq' : null; },
       move: (k, x, y) => { if (of(S) && !F(S)) return api.set(S.from === 'decimal' ? {dec: round(at(x), 2)} : {pc: Math.round(at(x) * 100)}); if (k === 'bar') return api.set({from: 'fraction', n: Math.round(at(x) * S.d)}); if (k === 'line') return api.set({from: 'decimal', dec: round(at(x), 2)});
@@ -119,9 +125,9 @@ lab({title: 'Fractions, decimals and percentages', level: 'Maths · P7 and GCSE 
     btn.hidden = btn.parentElement.hidden = !of(S) && (g === 1 || !n); btn.textContent = !of(S) ? 'Simplify the fraction' : F(S) ? 'Take the parts one by one' : 'Build it from blocks';
     if (!of(S)) { api.readouts({'Simplest fraction': b === 1 ? String(a) : `${a}/${b}`, Decimal: decimal(n, d), Percentage: percent(n, d), ...(S.cmp ? {'Which is bigger?': Math.abs(100 * v - S.pc2) < 1e-9 ? 'They are equal' : 100 * v > S.pc2 ? F(S) ? `${n}/${d}` : S.from === 'decimal' ? show(S.dec) : `${show(S.pc)}%` : `${show(S.pc2)}%`} : {})});
       const f = b === 1 ? String(a) : `${a}/${b}`; api.status(!n ? 'Nothing is shaded, so all three are 0.' : v === 1 ? 'The whole bar is shaded: 1 whole is 100%.' : v > 1 ? `This is more than one whole, so the decimal is above 1 and the percentage is above 100%.` : ends(n, d) ? `${f}, ${decimal(n, d)} and ${percent(n, d)} are the same amount written in three ways.` : `${d === 3 || b === 3 ? 'Thirds' : 'These parts'} do not fit exactly into 100, so the decimal never stops. The values here are rounded.`);
-      return cv.describe(`${n}/${d} shaded on a bar, ${decimal(n, d)} on a number line, ${percent(n, d)} on a 100-square.`); }
+      return say(`${n}/${d} shaded on a bar, ${decimal(n, d)} on a number line, ${percent(n, d)} on a 100-square.`); }
     const A = S.amount, U = x => amt(x, S.unit), res = A * v; api.readouts(F(S) ? {'One part': U(A / d), [`Answer`]: U(res), 'Left over': U(Math.max(0, A - res))} : {'10%': U(A / 10), Answer: U(res), 'Left over': U(Math.max(0, A - res))});
-    api.status(`${F(S) ? `${n}/${d}` : S.from === 'decimal' ? show(S.dec) : `${show(S.pc)}%`} of ${U(A)} is ${U(res).replace('≈', 'about')}.${v > 1 ? ' That is more than the whole amount because you took more than one whole.' : ''}`); cv.describe(`${F(S) ? `${n}/${d}` : `${pcOf(S)}%`} of ${U(A)} is ${U(res)}.`); },
+    api.status(`${F(S) ? `${n}/${d}` : S.from === 'decimal' ? show(S.dec) : `${show(S.pc)}%`} of ${U(A)} is ${U(res).replace('≈', 'about')}.${v > 1 ? ' That is more than the whole amount because you took more than one whole.' : ''}`); say(`${F(S) ? `${n}/${d}` : `${pcOf(S)}%`} of ${U(A)} is ${U(res)}.`); },
   working: S => (of(S) ? workOf(S) : workSame(S)).map(x => ({...x, maths: x.maths.replace(/= ≈/g, '≈')})),
   tasks: [
     {q: 'Write 0.6 as a percentage. Type only the number.', answer: 60, traps: [[6, '0.6 is 6 tenths. How many hundredths is that?'], [.6, 'Leave out the % sign and type the number of hundredths.'], [600, 'You multiplied by 1,000. Per cent means out of 100.']], hint: 'Multiply by 100, or look at the 100-square.', why: '0.6 × 100 = 60, so 0.6 = 60%. Each tenth is a full column of 10 squares.', setup: {from: 'decimal', dec: .6}},

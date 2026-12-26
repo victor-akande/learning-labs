@@ -4,37 +4,43 @@
    "id": "maths/p7",
    "subject": "Maths",
    "name": "P7",
-   "note": "Number, algebra, ratio, 3D shapes, chance and data"
+   "note": "Number, algebra, ratio, 3D shapes, chance and data",
+   "age": "About age 11"
   },
   {
    "id": "maths/s3",
    "subject": "Maths",
    "name": "S3",
-   "note": "National 5 lines, factorising, quadratics and percentages"
+   "note": "National 5 lines, factorising, quadratics and percentages",
+   "age": "About age 14"
   },
   {
    "id": "maths/year-9-higher",
    "subject": "Maths",
    "name": "Year 9 Higher",
-   "note": "Algebra, trigonometry, statistics and probability"
+   "note": "Algebra, trigonometry, statistics and probability",
+   "age": "About age 13 to 14"
   },
   {
    "id": "maths/gcse-foundation",
    "subject": "Maths",
    "name": "GCSE Foundation",
-   "note": "Written methods, percentages, ratio, area and transformations"
+   "note": "Written methods, percentages, ratio, area and transformations",
+   "age": "About ages 14 to 16"
   },
   {
    "id": "chemistry/s3",
    "subject": "Chemistry",
    "name": "S3",
-   "note": "Practical skills, states, rates, formulae, moles and solutions"
+   "note": "Practical skills, states, rates, formulae, moles and solutions",
+   "age": "About age 14"
   },
   {
    "id": "physics/s4",
    "subject": "Physics",
    "name": "S4",
-   "note": "National 5 electricity, heat and waves"
+   "note": "National 5 electricity, heat and waves",
+   "age": "About age 15"
   }
  ],
  "labs": [
@@ -591,6 +597,333 @@
    "classes": [
     "physics/s4"
    ]
+  },
+  {
+   "slug": "angles",
+   "title": "Angles",
+   "about": "Turn, measure and estimate angles, then find missing ones on lines, in triangles and between parallel lines.",
+   "topic": "Shape",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "words": "acute obtuse reflex protractor triangle straight line opposite parallel corresponding alternate bearing"
+  },
+  {
+   "slug": "clock-time",
+   "title": "Time",
+   "about": "Move the hands, switch between 12 and 24 hours, and plan a journey.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7"
+   ],
+   "words": "clock 24 hour timetable duration minutes hours bus train"
+  },
+  {
+   "slug": "money",
+   "title": "Money and best buys",
+   "about": "Pay, get change, compare deals and plan a budget.",
+   "topic": "Number",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "words": "change coins best buy budget unit price discount shopping"
+  },
+  {
+   "slug": "symmetry",
+   "title": "Symmetry",
+   "about": "Fold, reflect and rotate patterns to find every line and turn that fits.",
+   "topic": "Shape",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "words": "reflection mirror line rotational order pattern"
+  },
+  {
+   "slug": "cubes-3d",
+   "title": "Building with cubes",
+   "about": "Build a solid from cubes, then draw its front, side and top views.",
+   "topic": "Shape",
+   "classes": [
+    "maths/p7",
+    "maths/gcse-foundation"
+   ],
+   "words": "plans elevations isometric views volume"
+  },
+  {
+   "slug": "scatter-graphs",
+   "title": "Scatter graphs",
+   "about": "Place the points, draw a line of best fit and use it to predict.",
+   "topic": "Chance and data",
+   "classes": [
+    "maths/gcse-foundation",
+    "maths/year-9-higher",
+    "maths/p7"
+   ],
+   "words": "correlation best fit outlier data statistics"
+  },
+  {
+   "slug": "similarity",
+   "title": "Similar shapes",
+   "about": "Enlarge a shape and see what happens to its lengths, area and volume.",
+   "topic": "Shape",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "words": "scale factor enlargement congruent area volume"
+  },
+  {
+   "slug": "constructions",
+   "title": "Constructions and loci",
+   "about": "Follow the compasses step by step to build bisectors, triangles and loci.",
+   "topic": "Shape",
+   "classes": [
+    "maths/year-9-higher",
+    "maths/gcse-foundation"
+   ],
+   "words": "compass bisector perpendicular loci locus"
+  },
+  {
+   "slug": "pythagoras",
+   "title": "Pythagoras",
+   "about": "Pour the two small squares into the big one, then find any side in 2D or 3D.",
+   "topic": "Shape",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "words": "right angled triangle hypotenuse theorem converse"
+  },
+  {
+   "slug": "right-trig",
+   "title": "Right-angled trigonometry",
+   "about": "Choose sin, cos or tan and find a missing side or angle.",
+   "topic": "Shape",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "words": "sohcahtoa sine cosine tangent elevation depression"
+  },
+  {
+   "slug": "circles",
+   "title": "Circles, arcs and sectors",
+   "about": "Unroll a circle, slice it up, and find arcs, sectors and areas.",
+   "topic": "Shape",
+   "classes": [
+    "maths/s3",
+    "maths/gcse-foundation",
+    "maths/year-9-higher"
+   ],
+   "words": "circumference area radius diameter pi arc sector chord"
+  },
+  {
+   "slug": "circle-theorems",
+   "title": "Circle theorems",
+   "about": "Drag points round a circle and see which angles never change.",
+   "topic": "Shape",
+   "classes": [
+    "maths/year-9-higher",
+    "maths/s3"
+   ],
+   "words": "tangent chord semicircle cyclic quadrilateral"
+  },
+  {
+   "slug": "vectors",
+   "title": "Vectors in 2D and 3D",
+   "about": "Add, subtract and stretch arrows, and find their size.",
+   "topic": "Shape",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "words": "column vector magnitude resultant components"
+  },
+  {
+   "slug": "standard-deviation",
+   "title": "Standard deviation",
+   "about": "Move the data and watch how far it spreads from the mean.",
+   "topic": "Statistics",
+   "classes": [
+    "maths/s3"
+   ],
+   "words": "mean spread consistency statistics interquartile range"
+  },
+  {
+   "slug": "standard-form",
+   "title": "Standard form",
+   "about": "Zoom from an atom to a galaxy and write each size with a power of ten.",
+   "topic": "Number",
+   "classes": [
+    "maths/s3",
+    "maths/year-9-higher"
+   ],
+   "words": "scientific notation powers of ten indices"
+  },
+  {
+   "slug": "bonding",
+   "title": "Bonding in 3D",
+   "about": "Share or transfer electrons, then see the molecule or lattice they make.",
+   "topic": "Atoms and bonding",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "words": "covalent ionic metallic electrons lattice dot cross conductivity"
+  },
+  {
+   "slug": "acids-ph",
+   "title": "Acids, alkalis and pH",
+   "about": "Dilute, mix and neutralise, and watch the pH and the ions change.",
+   "topic": "Acids and metals",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "words": "indicator neutralisation titration hydrogen hydroxide salt"
+  },
+  {
+   "slug": "metals",
+   "title": "Metals and reactivity",
+   "about": "React metals with oxygen, water and acid, and put them in order.",
+   "topic": "Acids and metals",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "words": "reactivity series displacement corrosion rusting extraction"
+  },
+  {
+   "slug": "electrolysis",
+   "title": "Electrolysis and cells",
+   "about": "Send ions to the electrodes, or build a cell that makes a voltage.",
+   "topic": "Acids and metals",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "words": "electrochemical cell battery ions electrodes copper chloride"
+  },
+  {
+   "slug": "hydrocarbons",
+   "title": "Hydrocarbons",
+   "about": "Build alkanes, alkenes and cycloalkanes in 3D, then name and test them.",
+   "topic": "Carbon chemistry",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "words": "alkane alkene cycloalkane homologous series bromine isomer general formula fuel"
+  },
+  {
+   "slug": "separating",
+   "title": "Separating mixtures",
+   "about": "Choose the right method and watch it work, from filtering to chromatography.",
+   "topic": "Practical skills",
+   "classes": [
+    "chemistry/s3"
+   ],
+   "words": "filtration distillation evaporation chromatography solute rf"
+  },
+  {
+   "slug": "energy-changes",
+   "title": "Energy changes",
+   "about": "Heat water with a burning fuel and find the energy released.",
+   "topic": "Rates of reaction",
+   "classes": [
+    "chemistry/s3",
+    "physics/s4"
+   ],
+   "words": "exothermic endothermic enthalpy cmt calorimeter"
+  },
+  {
+   "slug": "motion-graphs",
+   "title": "Motion graphs",
+   "about": "Draw a journey and watch the object follow it.",
+   "topic": "Motion",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "speed velocity acceleration displacement distance time graph vector scalar"
+  },
+  {
+   "slug": "forces",
+   "title": "Forces and Newton’s laws",
+   "about": "Push, pull and drop objects and see how the forces decide the motion.",
+   "topic": "Motion",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "newton balanced friction weight mass acceleration resultant terminal velocity"
+  },
+  {
+   "slug": "projectiles",
+   "title": "Projectiles",
+   "about": "Launch a ball sideways and split its flight into two simple motions.",
+   "topic": "Motion",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "horizontal vertical gravity satellite free fall"
+  },
+  {
+   "slug": "energy-track",
+   "title": "Energy track in 3D",
+   "about": "Roll a cart round a track and follow its energy.",
+   "topic": "Energy",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "kinetic potential conservation work done efficiency power"
+  },
+  {
+   "slug": "gas-laws",
+   "title": "Gas laws",
+   "about": "Squeeze and heat a gas and find the rule that links pressure, volume and temperature.",
+   "topic": "Heat",
+   "classes": [
+    "physics/s4",
+    "chemistry/s3"
+   ],
+   "words": "pressure volume temperature kelvin boyle charles particles"
+  },
+  {
+   "slug": "radioactivity",
+   "title": "Radioactivity",
+   "about": "Block alpha, beta and gamma, and find a half-life.",
+   "topic": "Radiation",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "alpha beta gamma half life activity becquerel dose sievert background nuclear fission"
+  },
+  {
+   "slug": "refraction",
+   "title": "Light and refraction",
+   "about": "Aim a ray at a block and see it bend, or bounce back inside.",
+   "topic": "Waves",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "total internal reflection critical angle optical fibre normal prism lens"
+  },
+  {
+   "slug": "space",
+   "title": "Space",
+   "about": "Travel by light, weigh yourself on other worlds and read a star’s spectrum.",
+   "topic": "Space",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "light year gravity planets orbit satellite spectrum star galaxy"
+  },
+  {
+   "slug": "electronics",
+   "title": "Electronics",
+   "about": "Build a circuit that reacts to light or heat.",
+   "topic": "Electricity",
+   "classes": [
+    "physics/s4"
+   ],
+   "words": "transistor ldr thermistor led voltage divider capacitor logic sensor"
   }
  ]
 }

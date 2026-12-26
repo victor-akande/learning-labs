@@ -1,6 +1,7 @@
 import {lab, canvas, plane, draggable, handle, tag, text, C, round, show as neg, inside as br} from '../../kit/kit.js';
 import {line, exact, equation} from './model.js';
 const SAY = {positive: 'uphill', negative: 'downhill', zero: 'flat', undefined: 'vertical', point: 'not a line'};
+import {checks, practice} from './practice.js';
 let cv, P;
 const of = S => line(S.x1, S.y1, S.x2, S.y2), eq = S => equation(S.x1, S.y1, S.x2, S.y2);
 
@@ -19,6 +20,7 @@ lab({title: 'Straight lines', level: 'S3 Maths · gradient and y = mx + c', allo
   lead: 'Drag A and B, or use the sliders. Watch the gradient triangle: how far up for every step along?',
   cover: {set: {x1: -4, y1: -5, x2: 2, y2: 7}},
   refs: [['graph-explorer', 'Graph explorer', 'f=line']],
+  checks, practice,
   controls: [
     {id: 'x1', type: 'range', label: 'A: x-coordinate', min: -10, max: 10, value: -2}, {id: 'y1', type: 'range', label: 'A: y-coordinate', min: -10, max: 10, value: -3},
     {id: 'x2', type: 'range', label: 'B: x-coordinate', min: -10, max: 10, value: 2}, {id: 'y2', type: 'range', label: 'B: y-coordinate', min: -10, max: 10, value: 5},

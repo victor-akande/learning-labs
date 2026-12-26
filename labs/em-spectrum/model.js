@@ -31,7 +31,7 @@ export function hertz(f, sf = 3) { const [k, u] = HZ.find(([k]) => f >= k * .999
 /** The wave set by the controls. Whichever of wavelength or frequency is given is exact; the other follows from v = fλ. */
 export function wave(S) { const given = S.give === 'l' ? S.ln * 10 ** S.lp : S.fn * 10 ** S.fp, l = S.give === 'l' ? given : LIGHT / given, f = S.give === 'l' ? LIGHT / given : given; return {l, f, i: band(l)}; }
 /** Energy compared with green light, for one photon: the frequencies are in the same proportion as the energies. */
-export function energy(f) { const r = f / (LIGHT / 5.3e-7), say = x => x >= 1e6 ? `${show(sig(x / 1e6, 2))} million` : show(sig(x, 2)); return Math.abs(r - 1) < .02 ? 'the same' : r > 1 ? `× ${say(r)}` : `÷ ${say(1 / r)}`; }
+export function energy(f) { const r = f / (LIGHT / 5.3e-7), say = x => x >= 1e6 ? `${show(sig(x / 1e6, 2))} million` : show(sig(x, 2)); return Math.abs(r - 1) < .05 ? 'the same' : r > 1 ? `× ${say(r)}` : `÷ ${say(1 / r)}`; }
 /** Rough screen colour for a wavelength in nm, and its name. */
 export function colour(nm) { const c = nm < 440 ? [(440 - nm) / 60, 0, 1] : nm < 490 ? [0, (nm - 440) / 50, 1] : nm < 510 ? [0, 1, (510 - nm) / 20] : nm < 580 ? [(nm - 510) / 70, 1, 0] : nm < 645 ? [1, (645 - nm) / 65, 0] : [1, 0, 0], e = nm < 420 ? .55 + .45 * (nm - 380) / 40 : nm > 670 ? .55 + .45 * (720 - nm) / 50 : 1; return `rgb(${c.map(x => Math.round(255 * Math.max(0, Math.min(1, x)) * Math.max(.3, e))).join()})`; }
 export const hue = nm => nm < 450 ? 'violet' : nm < 495 ? 'blue' : nm < 570 ? 'green' : nm < 590 ? 'yellow' : nm < 620 ? 'orange' : 'red';

@@ -13,7 +13,7 @@ export function atoms(f) {
 /** Relative formula mass. NaN when an element is missing from the table. */
 export const mr = (f, table = AR) => { const a = atoms(f); return a ? round(Object.entries(a).reduce((t, [e, n]) => t + table[e] * n, 0), 4) : NaN; };
 /** Small numbers written properly: pretty('Ca(OH)2') → Ca(OH)₂. */
-export const pretty = f => String(f).replace(/(?<=[A-Za-z)])\d+/g, d => [...d].map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join(''));
+export const pretty = f => String(f).replace(/([A-Za-z)])(\d+)/g, (_, before, d) => before + [...d].map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join(''));
 /** Ions: formula, charge, name. Ones with more than one atom need brackets when there are two or more. */
 export const CATIONS = {Na: [1, 'sodium'], K: [1, 'potassium'], Li: [1, 'lithium'], Ag: [1, 'silver(I)'], NH4: [1, 'ammonium'], Mg: [2, 'magnesium'], Ca: [2, 'calcium'], Ba: [2, 'barium'], Zn: [2, 'zinc'], Cu: [2, 'copper(II)'], Fe2: [2, 'iron(II)', 'Fe'], Fe3: [3, 'iron(III)', 'Fe'], Al: [3, 'aluminium']};
 export const ANIONS = {Cl: [1, 'chloride'], Br: [1, 'bromide'], I: [1, 'iodide'], F: [1, 'fluoride'], OH: [1, 'hydroxide'], NO3: [1, 'nitrate'], HCO3: [1, 'hydrogencarbonate'], O: [2, 'oxide'], S: [2, 'sulfide'], CO3: [2, 'carbonate'], SO4: [2, 'sulfate'], N: [3, 'nitride'], PO4: [3, 'phosphate']};

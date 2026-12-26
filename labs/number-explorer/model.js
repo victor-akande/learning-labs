@@ -23,3 +23,11 @@ export const depth = t => t.kids.length ? 1 + Math.max(...t.kids.map(depth)) : 0
 /** Prime factors sorted into a Venn diagram: shared ones are used once in the overlap. */
 export function venn(a, b) { const left = [], both = [], right = primeFactors(b); for (const p of primeFactors(a)) { const i = right.indexOf(p); if (i < 0) left.push(p); else { both.push(p); right.splice(i, 1); } } return {left, both, right}; }
 export const product = list => list.reduce((x, y) => x * y, 1);
+/** 1, 8, 27, 64 …: a number multiplied by itself, then by itself again. */
+export const cubes = max => upTo(Math.floor(Math.cbrt(max) + 1e-9), i => i ** 3);
+/** Every order of a short list, without repeats: [2, 2, 3] → 3 orders. */
+export function orders(list) { if (list.length < 2) return [list]; const out = []; [...new Set(list)].forEach(p => { const rest = [...list]; rest.splice(rest.indexOf(p), 1); orders(rest).forEach(o => out.push([p, ...o])); }); return out; }
+/** The ways a student may type a product of primes: any order, with powers or without, and ×, x or a dot between. `powers` keeps only index form. */
+export function primeForms(n, powers) { const f = primeFactors(n), P = [...new Set(f)].map(p => { const k = f.filter(q => q === p).length; return p + (k > 1 ? sup(k) : ''); }), long = f.length <= 5 ? orders(f) : [f, [...f].reverse()]; return [...orders(P), ...(powers ? [] : long)].flatMap(o => [o.join('×'), o.join('x'), o.join('.')]); }
+/** The splits made by a factor tree, from the top down: 12 → ['12 = 3 × 4', '4 = 2 × 2']. */
+export const splits = t => t.kids.length ? [`${t.n} = ${t.kids.map(k => k.n).join(' × ')}`, ...t.kids.flatMap(splits)] : [];

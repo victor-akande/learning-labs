@@ -8,7 +8,7 @@ const exact = (x, n) => Math.abs(sig(x, n) - x) <= 1e-9 * Math.abs(x);
 export const tidy = x => show(exact(x, 5) ? x : sig(x, 3), 6);
 /** Four significant figures, for values that are used again in the working. */
 export const long = x => show(exact(x, 5) ? x : sig(x, 4), 7);
-export const amps = I => I && I < .1 ? `${tidy(sig(I * 1000, 3))} mA` : `${tidy(I)} A`;
+export const amps = I => I && I < .1 ? `${tidy(sig(I * 1000, 3))} mA` : `${tidy(sig(I, 3))} A`;
 
 /** Solves a circuit. S: {layout, V, R: [ohms], on, broken: index or -1}. Gives the total resistance, supply current, and I, V and P for each component. */
 export function solve(S) {
@@ -64,7 +64,7 @@ function circuitSteps(S) {
     else { out.push({do: `Every branch has the full ${V} across it. Find the current in each branch.`, maths: `${pair.map(b => b.length > 1 ? `I₁ = I₂ = ${long(S.V)} ÷ ${long(r(b))} = ${long(s.parts[b[0]].I)} A` : `I${NAME[b[0]][1]} = ${long(S.V)} ÷ ${R(b[0])} = ${tidy(s.parts[b[0]].I)} A`).join('\n')}\ncheck: the branch currents add up to ${tidy(s.I)} A`, why: 'The smallest resistance carries the biggest current.'});
       const deep = pair.find(b => b.length > 1); if (deep) out.push({do: 'Share the voltage in the branch with two components.', maths: `${deep.map(VR).join('\n')}\ncheck: these add up to ${V}`}); }
   }
-  out.push({do: 'Find the power of each component with P = IV.', maths: `${all.map(i => `P${NAME[i][1]} = ${long(s.parts[i].I)} × ${long(s.parts[i].V)} = ${tidy(s.parts[i].P)} W`).join('\n')}${all.length > 1 ? `\ntotal = ${tidy(s.P)} W` : ''}`, why: 'The more power a lamp has, the brighter it is.'});
+  out.push({do: 'Find the power of each component with P = IV.', maths: `${all.map(i => `P${NAME[i][1]} = ${long(s.parts[i].I)} × ${long(s.parts[i].V)} = ${tidy(s.parts[i].P)} W`).join('\n')}${all.length > 1 ? `\ntotal = ${tidy(s.P)} W` : ''}`, why: S.kind === 'resistors' ? 'Resistors change electrical energy into heat.' : 'The more power a lamp has, the brighter it is.'});
   return out;
 }
 export {NAME};

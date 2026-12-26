@@ -85,3 +85,16 @@ export function grid(a, b, da = 0, db = 0) { const split = (n, dp) => dig(n).map
 /** The layout for a set of controls. Chunking and the grid have their own pictures, so they return null here. */
 export const way = S => S.op === 'x' ? S.mx : S.op === 'd' ? S.dv : S.op === 'a' ? 'add' : 'take';
 export function layout(S) { const w = way(S), {a, b, da, db} = S; return w === 'add' ? add(a, b, da, db) : w === 'take' ? take(a, b, da, db) : w === 'column' ? times(a, b, da, db) : w === 'short' ? short(a, b, da, db, S.left) : w === 'long' ? long(a, b, da, db, S.left) : null; }
+/** The settings the chosen method can use. Chunking here works with whole numbers only. */
+export const eff = S => S.op === 'd' && S.dv === 'chunk' ? {...S, da: 0, db: 0} : S;
+export const num = (n, dp) => n / 10 ** dp;
+/** The estimate: each number rounded to one non-zero digit. `same` is true when rounding changes nothing. */
+export function estimate(S0) { const S = eff(S0), x = est(num(S.a, S.da)), y = est(num(S.b, S.db)), same = Math.abs(x - num(S.a, S.da)) < 1e-9 && Math.abs(y - num(S.b, S.db)) < 1e-9; return {x, y, same, v: S.op === 'a' ? x + y : S.op === 's' ? x - y : S.op === 'x' ? x * y : x / y}; }
+/** The exact answer as a whole number and its decimal places. Division has its own `plan`. */
+export function result(S) { const [a, b, dp] = level(S.a, S.b, S.da, S.db); return S.op === 'a' ? [a + b, dp] : S.op === 's' ? [a - b, dp] : [S.a * S.b, S.da + S.db]; }
+/** Common slips, so that the lab can name them. Column adding with every carry forgotten: 47 + 25 → 62. */
+export const noCarry = (a, b) => { const A = dig(a), B = dig(b); let t = 0; for (let i = 0; i < Math.max(A.length, B.length); i++) t += ((A[i] || 0) + (B[i] || 0)) % 10 * pow(i); return t; };
+/** Taking the smaller digit from the bigger one in every column: 503 − 187 → 484. */
+export const wrongWay = (a, b) => { const A = dig(a), B = dig(b); let t = 0; for (let i = 0; i < Math.max(A.length, B.length); i++) t += Math.abs((A[i] || 0) - (B[i] || 0)) * pow(i); return t; };
+/** Multiplying by each digit of b without its place-holder zeros: 326 × 48 → 326 × (4 + 8). */
+export const noZeros = (a, b) => a * dig(b).reduce((x, y) => x + y, 0);

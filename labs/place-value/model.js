@@ -25,3 +25,9 @@ export function rounding(n, step) {
 /** A move along the number line, split where it passes zero. Each leg is {from, to}. */
 export function moves(a, b) { return a * b < 0 ? [{from: a, to: 0}, {from: 0, to: b}] : a === b ? [] : [{from: a, to: b}]; }
 export const sign = (a, b) => a < b ? '<' : a > b ? '>' : '=';
+/** n × 10^shift as an exact number: moved(45, -3) → 0.045. */
+export const moved = (n, shift) => Number(shifted(n, shift).replace(/,/g, ''));
+/** The power of ten from the controls: × 100 → 2 and ÷ 1,000 → −3. */
+export const shiftOf = S => S.by === '1' ? 0 : (S.op === 'x' ? 1 : -1) * Math.log10(S.by);
+/** The digit the student chose, counted from the left. */
+export const chosen = S => digits(S.n)[S.pick - 1] || digits(S.n)[0];

@@ -23,3 +23,7 @@ export const withPi = (k, pi, dp = 2) => pi === 'exact' ? `${k === 1 ? '' : show
 /** Where slice i of n goes when a circle is laid out as a strip. at is the tip, turn is the way it points, x is measured in radii. */
 export function strip(i, n) { const half = Math.sin(Math.PI / n); return {x: (i + 1) * half, up: i % 2 === 1, width: n * half}; }
 export const len = (v, u) => `${Math.abs(round(v, 1) - v) > 1e-6 ? '≈ ' : ''}${show(v, 1)} ${u}`;
+/** The area a student gets by using a sloping side in place of the height. */
+export function wrong(S) { if (!['triangle', 'parallelogram', 'trapezium'].includes(S.shape)) return area(S); const p = corners(S), [c, d] = S.shape === 'triangle' && S.lean > S.b / 2 ? [p[0], p[2]] : [p[1], p[2]]; return area(S) / S.h * hyp(d[0] - c[0], d[1] - c[1]); }
+/** Cost in pounds: price for each m² of area, or for each m of edge. Null when no price is set. */
+export const cost = S => S.unit === 'm' && S.price > 0 && S.shape !== 'circle' ? tidy((S.mode === 'area' ? area(S) : perimeter(S)) * S.price) : null;

@@ -23,3 +23,7 @@ export function blocks(p) {
 export const HOW = {100: a => `${a}`, 50: a => `${a} ÷ 2`, 25: a => `${a} ÷ 4`, 10: a => `${a} ÷ 10`, 5: (a, u) => `half of ${u(10)}`, 1: a => `${a} ÷ 100`, 0.5: (a, u) => `half of ${u(1)}`};
 /** An amount with its unit, and ≈ when it has been rounded. */
 export const amt = (v, unit) => { const r = round(v), t = unit === '£' ? money(r) : `${show(r, 2)}${unit ? ' ' + unit : ''}`; return (Math.abs(r - v) > 1e-7 ? '≈ ' : '') + t; };
+/** The value shown by the settings: 6/8, 0.75 and 75% all give 0.75. */
+export const value = S => { const [n, d] = raw(S); return n / d; };
+/** A fraction as text in its simplest form, or a whole number: 6/8 → 3/4 and 8/8 → 1. */
+export const simple = (n, d) => { const [a, b] = simplest(n, d); return b === 1 ? String(a) : `${a}/${b}`; };

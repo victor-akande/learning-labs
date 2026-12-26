@@ -1,8 +1,12 @@
 import {lab, canvas, draggable, handle, tag, text, animate, C, calm, show as neg, inside as br} from '../../kit/kit.js';
-import {COLS, digits, at, shifted, words, groups, rounding, moves, sign} from './model.js';
+import {COLS, digits, at, shifted, words, groups, rounding, moves, sign, shiftOf, chosen} from './model.js';
+import {checks, practice} from './practice.js';
 const GROUP = p => p < 0 ? ['parts of 1', '#e6ebf2'] : p < 3 ? ['ones', C.blueSoft] : p < 6 ? ['thousands', C.amberSoft] : p < 9 ? ['millions', C.orangeSoft] : ['billions', '#e6ebf2'];
-const shiftOf = S => S.by === '1' ? 0 : (S.op === 'x' ? 1 : -1) * Math.log10(S.by), plural = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`;
-const chosen = S => digits(S.n)[S.pick - 1] || digits(S.n)[0], colName = p => COLS[p][1], span = S => Math.abs(shiftOf(S));
+/** Results are hidden while a student works. `blank` also hides the drawing of the answer, which stays when the model itself is being set. */
+let picture = ''; const say = t => { picture = t; cv.describe(api.hushed ? 'The picture is part hidden while you work.' : t); };
+const hidden = () => api.hushed, blank = () => api.hushed && !api.asking;
+const plural = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`;
+const colName = p => COLS[p][1], span = S => Math.abs(shiftOf(S));
 let cv, api, stop = null, slid = 0, go = 1, view = null, held = null, G = {};
 const mid = {align: 'center', base: 'middle'};
 const fitted = (ctx, s, max, size, bold = 1) => { ctx.font = `${bold ? 700 : 400} ${size}px Lexend, Verdana, sans-serif`; const w = ctx.measureText(s).width; return w > max ? Math.max(12, Math.floor(size * max / w)) : size; };
@@ -26,19 +30,21 @@ function drawColumns(ctx, w, h, S) {
   const from = x(c.p), y0 = r1 + rh, yt = r2;
   if (!k) { // the value of one digit: the digit, then a zero in every column to its right
     stroke(ctx, C.orange, 3, () => { ctx.moveTo(from, y0 + 4); ctx.lineTo(from, yt - 9); }); arrow(ctx, from, yt - 3, Math.PI / 2, C.orange); mark(from, r2);
-    text(ctx, c.d, from, r2 + rh / 2 + 1, {size, bold: 1, ...mid}); if (c.d) for (let p = c.p - 1; p >= 0; p--) text(ctx, '0', x(p), r2 + rh / 2 + 1, {size, ...mid, color: C.orange});
-    tag(ctx, c.d ? `value of the ${c.d}: ${at(c.d, c.p)}` : 'this 0 holds the place', from, (y0 + yt) / 2, {size: 14, color: C.orange});
-  } else {
+    text(ctx, hidden() ? '?' : c.d, from, r2 + rh / 2 + 1, {size, bold: 1, ...mid}); if (c.d && !hidden()) for (let p = c.p - 1; p >= 0; p--) text(ctx, '0', x(p), r2 + rh / 2 + 1, {size, ...mid, color: C.orange});
+    tag(ctx, c.d ? `value of the ${c.d}: ${hidden() ? '?' : at(c.d, c.p)}` : 'this 0 holds the place', from, (y0 + yt) / 2, {size: 14, color: C.orange});
+  } else if (blank()) text(ctx, '?', w / 2, r2 + rh / 2 + 1, {size, bold: 1, ...mid, color: C.orange});
+  else {
     const to = Math.min(x(lo) , Math.max(x(hi), x(c.p + slid))), my = (y0 + yt) / 2;
     stroke(ctx, C.orange, 3, () => { ctx.moveTo(from, y0 + 4); ctx.bezierCurveTo(from, my + 8, to, my - 8, to, yt - 9); }); arrow(ctx, to, yt - 3, Math.PI / 2, C.orange); mark(to, r2);
     const done = Math.abs(slid - k) < .01, tail = D.length - [...D].reverse().findIndex(q => q.d) - 1; // digits after `tail` are zeros at the end
     D.forEach((q, i) => { const spare = done && q.p + k < 0 && i > tail; if (!spare) text(ctx, q.d, x(q.p + slid), r2 + rh / 2 + 1, {size, bold: 1, ...mid}); });
-    if (done) { if (k > 0) for (let p = 0; p < k; p++) text(ctx, '0', x(p), r2 + rh / 2 + 1, {size, bold: 1, ...mid, color: C.orange}); else for (let p = D[0].p + k + 1; p <= 0; p++) text(ctx, '0', x(p), r2 + rh / 2 + 1, {size, bold: 1, ...mid, color: C.orange}); }
-    tag(ctx, `${k > 0 ? '×' : '÷'} ${neg(10 ** Math.abs(k))}: ${plural(Math.abs(k), 'column')} ${k > 0 ? 'left' : 'right'}`, (from + to) / 2, my, {size: 14, color: C.orange});
+    if (done && !hidden()) { if (k > 0) for (let p = 0; p < k; p++) text(ctx, '0', x(p), r2 + rh / 2 + 1, {size, bold: 1, ...mid, color: C.orange}); else for (let p = D[0].p + k + 1; p <= 0; p++) text(ctx, '0', x(p), r2 + rh / 2 + 1, {size, bold: 1, ...mid, color: C.orange}); }
+    if (!hidden()) tag(ctx, `${k > 0 ? '×' : '÷'} ${neg(10 ** Math.abs(k))}: ${plural(Math.abs(k), 'column')} ${k > 0 ? 'left' : 'right'}`, (from + to) / 2, my, {size: 14, color: C.orange});
   }
   let y = r2 + rh + 26;
-  if (k) { const s = `${neg(S.n)} ${k > 0 ? '×' : '÷'} ${neg(+S.by)} = ${shifted(S.n, k)}`; text(ctx, s, w / 2, y + 2, {size: fitted(ctx, s, w - 24, 22), bold: 1, ...mid}); const was = c.d ? `The ${c.d} was worth ${at(c.d, c.p)}. Now it is worth ${at(c.d, c.p + k)}.` : 'This 0 still holds a place.', tip = 'Drag the digits sideways to try another move.';
-    text(ctx, was, w / 2, y + 30, {size: fitted(ctx, was, w - 24, 15, 0), ...mid}); text(ctx, tip, w / 2, y + 60, {size: fitted(ctx, tip, w - 24, 14, 0), ...mid, color: C.mute}); return; }
+  if (k) { const s = `${neg(S.n)} ${k > 0 ? '×' : '÷'} ${neg(+S.by)} = ${hidden() ? '?' : shifted(S.n, k)}`; text(ctx, s, w / 2, y + 2, {size: fitted(ctx, s, w - 24, 22), bold: 1, ...mid}); const was = c.d ? `The ${c.d} was worth ${at(c.d, c.p)}. Now it is worth ${at(c.d, c.p + k)}.` : 'This 0 still holds a place.', tip = 'Drag the digits sideways to try another move.';
+    if (!hidden()) text(ctx, was, w / 2, y + 30, {size: fitted(ctx, was, w - 24, 15, 0), ...mid}); text(ctx, tip, w / 2, y + 60, {size: fitted(ctx, tip, w - 24, 14, 0), ...mid, color: C.mute}); return; }
+  if (hidden()) return text(ctx, 'The words are hidden while you work.', 12, y, {size: 14, color: C.mute});
   const g = groups(S.n), wide = 24; text(ctx, 'Say it one group at a time:', 12, y, {size: 14, color: C.mute}); y += 24;
   g.forEach((q, i) => { const last = g[g.length - 1], and = g.length > 1 && !last.name && last.value < 100, s = (and && q === last ? 'and ' : '') + words(q.value * ({million: 1e6, thousand: 1e3}[q.name] || 1)) + (i < g.length - (and ? 2 : 1) ? ',' : ''); ctx.fillStyle = GROUP({million: 6, thousand: 3}[q.name] || 0)[1]; ctx.fillRect(12, y - 13, 14, 16); ctx.strokeStyle = C.mute; ctx.lineWidth = 1; ctx.strokeRect(12.5, y - 12.5, 13, 15); text(ctx, s, 12 + wide, y, {size: fitted(ctx, s, w - wide - 24, 16), bold: 1}); y += 24; });
 }
@@ -56,28 +62,28 @@ function drawRound(ctx, w, h, S) {
   if (ready) { text(ctx, 'goes down', (xl + xm) / 2, y1 - 23, {size: 13, ...mid}); text(ctx, 'goes up', (xm + xh) / 2, y1 - 23, {size: 13, ...mid}); }
   stroke(ctx, C.ink, 2.5, () => { ctx.moveTo(l, y1); ctx.lineTo(R, y1); });
   for (let i = Math.ceil(v.a / (step / 10)); i <= v.b / (step / 10); i++) if ((step / 10) / (v.b - v.a) * (R - l) > 4) stroke(ctx, C.ink, 1.25, () => { const x = sx(i * step / 10), big = i % 10 === 0 ? 14 : i % 5 === 0 ? 10 : 6; ctx.moveTo(x, y1); ctx.lineTo(x, y1 + big); });
-  if (ready) for (const [n, x, win] of [[r.low, xl, !r.up], [r.high, xh, r.up]]) tag(ctx, neg(n), x, y1 + 30, {size: 14, color: win ? '#fff' : C.ink, bg: win ? C.ok : '#fff'});
-  if (ready) { text(ctx, neg(r.half), xm, y1 + 30, {size: 13, ...mid, color: C.mute}); text(ctx, 'halfway', xm, y1 + 47, {size: 13, ...mid, color: C.mute}); }
+  if (ready) for (const [n, x, win] of [[r.low, xl, !r.up], [r.high, xh, r.up]]) tag(ctx, blank() ? '?' : neg(n), x, y1 + 30, {size: 14, color: hidden() ? C.ink : win ? '#fff' : C.ink, bg: win && !hidden() ? C.ok : '#fff'});
+  if (ready) { text(ctx, blank() ? '?' : neg(r.half), xm, y1 + 30, {size: 13, ...mid, color: C.mute}); text(ctx, 'halfway', xm, y1 + 47, {size: 13, ...mid, color: C.mute}); }
   const xn = sx(S.n), yb = y1 + 66;
-  if (ready) { ctx.fillStyle = C.blue; ctx.fillRect(xl, yb, Math.max(0, xn - xl), 8); ctx.fillStyle = C.orange; ctx.fillRect(xn, yb, xh - xn, 8);
+  if (ready && !hidden()) { ctx.fillStyle = C.blue; ctx.fillRect(xl, yb, Math.max(0, xn - xl), 8); ctx.fillStyle = C.orange; ctx.fillRect(xn, yb, xh - xn, 8);
     text(ctx, `${neg(r.down)} away`, xl - 6, yb + 26, {size: 14, bold: !r.up, color: C.blue}); text(ctx, `${neg(r.rise)} away`, xh + 6, yb + 26, {size: 14, bold: r.up, color: C.orange, align: 'right'}); }
   handle(ctx, xn, y1, C.blue, 9); tag(ctx, neg(S.n), xn, y1 - 50, {size: 16});
   // the digit rule
   const A = String(S.n), B = String(r.result), len = Math.max(A.length, B.length, r.p + 1), cell = Math.min(40, (w - 24) / len), x0 = (w - cell * len) / 2, ya = yb + 48, yz = ya + 74, ch = 36, X = p => x0 + (len - p - .5) * cell;
   for (let p = len - 1; p >= 0; p--) { const a = A[A.length - 1 - p], b = B[B.length - 1 - p], x = X(p);
-    if (p === r.p) rect(ctx, x - cell / 2 + 5, ya, cell - 10, ch, C.blueSoft, C.blue, 2.5); if (p === r.p - 1) rect(ctx, x - cell / 2 + 5, ya, cell - 10, ch, C.orangeSoft, C.orange, 2.5); if (p >= r.p && a !== b && b) rect(ctx, x - cell / 2 + 5, yz, cell - 10, ch, C.blueSoft, C.blue, 2.5);
-    if (a || p <= r.p) text(ctx, a || '0', x, ya + ch / 2 + 1, {size: 23, bold: !!a, ...mid, color: a ? C.ink : C.mute}); if (b || (p <= r.p && r.result === 0)) text(ctx, b || '0', x, yz + ch / 2 + 1, {size: 23, bold: 1, ...mid, color: p < r.p ? C.mute : C.ink});
-    if (p && p % 3 === 0) { if (a) text(ctx, ',', x + cell / 2, ya + ch / 2 + 9, {size: 18, align: 'center'}); if (b) text(ctx, ',', x + cell / 2, yz + ch / 2 + 9, {size: 18, align: 'center'}); } }
+    if (p === r.p) rect(ctx, x - cell / 2 + 5, ya, cell - 10, ch, C.blueSoft, C.blue, 2.5); if (p === r.p - 1) rect(ctx, x - cell / 2 + 5, ya, cell - 10, ch, C.orangeSoft, C.orange, 2.5); if (p >= r.p && a !== b && b && !hidden()) rect(ctx, x - cell / 2 + 5, yz, cell - 10, ch, C.blueSoft, C.blue, 2.5);
+    if (a || p <= r.p) text(ctx, a || '0', x, ya + ch / 2 + 1, {size: 23, bold: !!a, ...mid, color: a ? C.ink : C.mute}); if (hidden() ? a : b || (p <= r.p && r.result === 0)) text(ctx, hidden() ? '?' : b || '0', x, yz + ch / 2 + 1, {size: 23, bold: 1, ...mid, color: p < r.p ? C.mute : C.ink});
+    if (p && p % 3 === 0) { if (a) text(ctx, ',', x + cell / 2, ya + ch / 2 + 9, {size: 18, align: 'center'}); if (b && !hidden()) text(ctx, ',', x + cell / 2, yz + ch / 2 + 9, {size: 18, align: 'center'}); } }
   if (w > 620) { text(ctx, 'your number', x0 - 16, ya + ch / 2 + 1, {size: 14, color: C.mute, align: 'right', base: 'middle'}); text(ctx, 'rounded', x0 - 16, yz + ch / 2 + 1, {size: 14, color: C.mute, align: 'right', base: 'middle'}); }
-  const s = `next digit is ${r.next}, so ${r.up ? 'round up' : 'leave it'}`; text(ctx, s, w / 2, ya + ch + 20, {size: fitted(ctx, s, w - 24, 15), bold: 1, ...mid, color: C.orange});
+  const s = hidden() ? 'Is the orange digit 5 or more?' : `next digit is ${r.next}, so ${r.up ? 'round up' : 'leave it'}`; text(ctx, s, w / 2, ya + ch + 20, {size: fitted(ctx, s, w - 24, 15), bold: 1, ...mid, color: C.orange});
 }
 
 /* Below zero: a line or a thermometer, with the move split at zero. */
 const ends = S => S.job === 'change' ? [S.a, S.a + S.d] : [S.a, S.b], unit = S => S.look === 'therm' ? ' °C' : '';
-const headline = S => { const [a, b] = ends(S); return S.job === 'compare' ? `${neg(a)} ${sign(a, b)} ${neg(b)}` : `${neg(a)} ${S.d < 0 ? '−' : '+'} ${Math.abs(S.d)} = ${neg(b)}`; };
+const headline = S => { const [a, b] = ends(S); return S.job === 'compare' ? `${neg(a)} ${hidden() ? '?' : sign(a, b)} ${neg(b)}` : `${neg(a)} ${S.d < 0 ? '−' : '+'} ${Math.abs(S.d)} = ${hidden() ? '?' : neg(b)}`; };
 function drawNegative(ctx, w, h, S) {
-  const [a, b] = ends(S), T = S.look === 'therm', total = Math.abs(b - a), gone = go * total, legs = moves(a, b), now = a + Math.sign(b - a) * gone, change = S.job === 'change';
-  text(ctx, go < 1 ? headline(S).replace(/= .*/, '= ?') : headline(S), w / 2, 30, {size: 26, bold: 1, ...mid});
+  const [a, b] = ends(S), T = S.look === 'therm', total = Math.abs(b - a), step = blank() ? 0 : go, gone = step * total, legs = moves(a, b), now = a + Math.sign(b - a) * gone, change = S.job === 'change';
+  text(ctx, step < 1 ? headline(S).replace(/= .*/, '= ?') : headline(S), w / 2, 30, {size: 26, bold: 1, ...mid});
   const place = T ? (() => { const x = Math.max(108, w * .34), sy = v => 72 + (20 - v) / 40 * (h - 142); return {at: v => [x, sy(v)], inv: (x, y) => 20 - (y - 72) / (h - 142) * 40, px: (h - 142) / 40}; })() : (() => { const y = h * .56, sx = v => 24 + (v + 20) / 40 * (w - 48); return {at: v => [sx(v), y], inv: x => (x - 24) / (w - 48) * 40 - 20, px: (w - 48) / 40}; })();
   G = {place, a, b}; const P = place.at, [ox, oy] = P(0);
   if (T) { const y20 = P(20)[1], yl = P(-20)[1]; rect(ctx, ox - 11, y20 - 14, 22, yl - y20 + 30, '#fff', C.ink, 2); ctx.beginPath(); ctx.arc(ox, yl + 26, 20, 0, 7); ctx.fillStyle = now < 0 ? C.blue : C.orange; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = now < 0 ? C.blue : C.orange; ctx.fillRect(ox - 7, P(now)[1], 14, yl + 14 - P(now)[1]);
@@ -93,8 +99,8 @@ function drawNegative(ctx, w, h, S) {
   if (tags.length === 2) { const i = T ? 2 : 1, d = tags[1][i] - tags[0][i], need = T ? 30 : 36; if (Math.abs(d) < need) { const push = (need - Math.abs(d)) / 2 * Math.sign(d); tags[0][i] -= push; tags[1][i] += push; } }
   for (const [s, x, y, color] of tags) tag(ctx, s, x, y, {size: 17, color});
   const [ax, ay] = P(a), [bx, by] = P(b), name = [change ? 'start' : 'A', change ? 'end' : 'B'];
-  if (T) { tag(ctx, `${name[0]} ${neg(a)}`, Math.max(34, ox - 92), ay, {size: 13, color: C.blue}); if (go === 1) tag(ctx, `${name[1]} ${neg(b)} °C`, Math.min(w - 54, ox + 190), b < 0 ? Math.max(by, oy + 16) : Math.min(by, oy - 16), {size: 15, color: C.orange}); } else { tag(ctx, `${name[0]} ${neg(a)}`, ax, oy + 44, {size: 14, color: C.blue}); if (go === 1) tag(ctx, `${name[1]} ${neg(b)}`, bx, oy + 72, {size: 14, color: C.orange}); }
-  handle(ctx, ax, ay, C.blue, 9); if (go === 1) handle(ctx, bx, by, C.orange, 9); else handle(ctx, ...P(now), C.orange, 9);
+  if (T) { tag(ctx, `${name[0]} ${neg(a)}`, Math.max(34, ox - 92), ay, {size: 13, color: C.blue}); if (step === 1 || !change) tag(ctx, `${name[1]} ${neg(b)} °C`, Math.min(w - 54, ox + 190), b < 0 ? Math.max(by, oy + 16) : Math.min(by, oy - 16), {size: 15, color: C.orange}); } else { tag(ctx, `${name[0]} ${neg(a)}`, ax, oy + 44, {size: 14, color: C.blue}); if (step === 1 || !change) tag(ctx, `${name[1]} ${neg(b)}`, bx, oy + 72, {size: 14, color: C.orange}); }
+  handle(ctx, ax, ay, C.blue, 9); if (step === 1 || !change) handle(ctx, bx, by, C.orange, 9); else if (!hidden()) handle(ctx, ...P(now), C.orange, 9);
 }
 
 const draw = (ctx, w, h) => ({columns: drawColumns, round: drawRound, negative: drawNegative})[api.S.mode](ctx, w, h, api.S);
@@ -146,13 +152,14 @@ lab({title: 'Place value, rounding and negatives', level: 'P7 Maths · number',
     {id: 'pick', type: 'range', label: 'Digit to look at', min: 1, max: S => String(S.n).length, value: 2, help: 'Counting from the left. You can also tap a digit in the picture.', showIf: S => S.mode === 'columns'},
     {id: 'op', type: 'choice', label: 'Multiply or divide', value: 'x', options: [['x', '× multiply'], ['d', '÷ divide']], showIf: S => S.mode === 'columns'},
     {id: 'by', type: 'choice', label: 'by', value: '1', options: [['1', '1'], ['10', '10'], ['100', '100'], ['1000', '1,000']], showIf: S => S.mode === 'columns'},
-    {id: 'tens', type: 'check', label: 'Show the × 10 between columns', value: true, showIf: S => S.mode === 'columns'},
+    {id: 'tens', type: 'check', label: 'Show the × 10 between columns', value: true, more: true, showIf: S => S.mode === 'columns'},
     {id: 'to', type: 'choice', label: 'Round to the nearest', value: '10000', options: STEPS.map(s => [String(s), neg(s)]), showIf: S => S.mode === 'round'},
     {id: 'job', type: 'choice', label: 'What do you want to do?', value: 'change', options: [['change', 'Start and change'], ['compare', 'Compare two']], showIf: S => S.mode === 'negative'},
     {id: 'look', type: 'choice', label: 'Picture', value: 'line', options: [['line', 'Number line'], ['therm', 'Thermometer']], showIf: S => S.mode === 'negative'},
     {id: 'a', type: 'range', label: 'First number (start)', min: -20, max: 20, value: -6, showIf: S => S.mode === 'negative'},
     {id: 'd', type: 'range', label: 'Change', min: S => -20 - S.a, max: S => 20 - S.a, value: 10, help: 'Negative means go down.', showIf: S => S.mode === 'negative' && S.job === 'change'},
     {id: 'b', type: 'range', label: 'Second number', min: -20, max: 20, value: -2, showIf: S => S.mode === 'negative' && S.job === 'compare'}],
+  checks, practice,
   presets: [['Multiply by 100', {n: 5830, by: '100', pick: 1}], ['Divide by 1,000', {n: 46250, op: 'd', by: '1000', pick: 1}], ['Zeros that hold a place', {n: 7030400, pick: 2}], ['Round with a carry', {mode: 'round', n: 4997300, to: '10000'}], ['Cross zero', {mode: 'negative', a: 5, d: -12}], ['Compare two negatives', {mode: 'negative', job: 'compare', a: -11, b: -4}]],
   scenarios: [
     {title: 'Song streams', story: 'A song has been streamed 3,748,205 times. The chart page shows streams to the nearest 100,000.', ask: 'Predict what the chart page shows. Then drag the number until the page would change to 3,800,000. What is the smallest number of streams that does it?', set: {mode: 'round', n: 3748205, to: '100000'}},
@@ -160,7 +167,7 @@ lab({title: 'Place value, rounding and negatives', level: 'P7 Maths · number',
     {title: 'Winter night in the hills', story: 'At midnight a car park in the Highlands is at −8 °C. By noon it has warmed up by 11 degrees.', ask: 'Predict the temperature at noon, then press Play. If the night had been −12 °C, how big a rise would give the same noon temperature?', set: {mode: 'negative', look: 'therm', a: -8, d: 11}},
     {title: 'Overdrawn', story: 'A bank balance is −£15, so £15 is owed to the bank. Then £20 of birthday money goes in.', ask: 'Find the new balance. How much must go in to reach exactly £0?', set: {mode: 'negative', a: -15, d: 20}},
     {title: 'Metres to kilometres', story: 'A fitness watch says you walked 8,450 metres. There are 1,000 metres in 1 kilometre.', ask: 'Divide by 1,000 to change metres into kilometres. Which column does the 8 land in?', set: {n: 8450, op: 'd', by: '1000', pick: 1}}],
-  start(x) { api = x; const {S} = x; cv = canvas(x.view, tall, draw, 'Place value picture'); x.button('Play the move', play, 'main'); document.getElementById('n-n').style.width = '7.6rem'; // room for eight digits
+  start(x) { api = x; const {S} = x; cv = canvas(x.view, tall, draw, 'Place value picture'); const btn = x.button('Play the move', play, 'main'); addEventListener('hush', () => { stop?.(); go = 1; view = null; slid = shiftOf(S); btn.disabled = x.hushed; say(picture); }); document.getElementById('n-n').style.width = '7.6rem'; // room for eight digits
     const digitAt = (px, y) => { if (S.mode !== 'columns' || !G.x) return null; const row = y > G.r1 && y < G.r1 + G.rh ? 0 : y > G.r2 && y < G.r2 + G.rh && G.k ? G.k : null; if (row == null) return null; const p = Math.round(G.hi + .5 - (px - (G.x(G.hi) - G.cell / 2)) / G.cell) - row; return p >= 0 && p < G.len ? {p} : null; };
     draggable(cv.c, {grab: (px, y) => { if (S.mode === 'columns') { const d = digitAt(px, y); return d ? {kind: 'digit', x: px, k: G.k, cell: G.cell} : null; } if (S.mode === 'round') return !view && Math.hypot(G.sx(S.n) - px, G.y1 - y) < 30 ? {kind: 'n', ux: G.ux, r: rounding(S.n, +S.to), v: aim(S)} : null;
         const D = v => { const [qx, qy] = G.place.at(v); return Math.hypot(qx - px, qy - y); }, p = D(G.a), q = D(G.b); return Math.min(p, q) > 28 ? null : {kind: p < q ? 'a' : 'b'}; },
@@ -171,11 +178,11 @@ lab({title: 'Place value, rounding and negatives', level: 'P7 Maths · number',
   update(x, changed) { const {S} = x, has = (...k) => k.some(q => changed.includes(q)); stop?.(); go = 1; if (!held) view = null; slid = shiftOf(S); if (has('mode', 'look', 'tens')) cv.fit();
     if (S.mode === 'columns' && has('op', 'by') && slid) { if (held) slid = shiftOf(S); else play(); } if (S.mode === 'round' && has('to') && !has('n')) play(); cv.redraw();
     if (S.mode === 'columns') { const c = chosen(S), k = shiftOf(S), res = shifted(S.n, k); x.readouts({Number: neg(S.n), 'Chosen digit is worth': at(c.d, c.p), 'After the move': res, 'Now the digit is worth': at(c.d, c.p + k)});
-      x.status(!k ? (c.d ? `The ${c.d} is in the ${colName(c.p)} column, so it is worth ${at(c.d, c.p)}.` : `This 0 shows that there are no ${colName(c.p)}. It holds the place for the digits on its left.`) : `Every digit moved ${plural(Math.abs(k), 'column')} to the ${k > 0 ? 'left' : 'right'}, so the number is ${neg(10 ** Math.abs(k))} times ${k > 0 ? 'bigger' : 'smaller'}.`); cv.describe(`Place value columns. ${neg(S.n)}${k ? ` ${k > 0 ? 'times' : 'divided by'} ${neg(+S.by)} is ${res}` : `, ${words(S.n)}`}.`); }
+      x.status(!k ? (c.d ? `The ${c.d} is in the ${colName(c.p)} column, so it is worth ${at(c.d, c.p)}.` : `This 0 shows that there are no ${colName(c.p)}. It holds the place for the digits on its left.`) : `Every digit moved ${plural(Math.abs(k), 'column')} to the ${k > 0 ? 'left' : 'right'}, so the number is ${neg(10 ** Math.abs(k))} times ${k > 0 ? 'bigger' : 'smaller'}.`); say(`Place value columns. ${neg(S.n)}${k ? ` ${k > 0 ? 'times' : 'divided by'} ${neg(+S.by)} is ${res}` : `, ${words(S.n)}`}.`); }
     else if (S.mode === 'round') { const r = rounding(S.n, +S.to); x.readouts({Number: neg(S.n), Rounded: neg(r.result), 'Next digit': r.next, 'Whole numbers that round here': `${neg(r.from)} to ${neg(r.to)}`});
-      x.status(r.exact ? `${neg(S.n)} is already a multiple of ${neg(+S.to)}, so rounding leaves it alone.` : r.carry ? 'The rounding digit is 9 and it goes up, so a 1 carries into the next column.' : S.n === r.half ? 'This is exactly halfway, and halfway goes up.' : `${neg(S.n)} is closer to ${neg(r.result)}, so that is the answer.`); cv.describe(`Number line from ${neg(r.low)} to ${neg(r.high)}. ${neg(S.n)} rounds to ${neg(r.result)}.`); }
+      x.status(r.exact ? `${neg(S.n)} is already a multiple of ${neg(+S.to)}, so rounding leaves it alone.` : r.carry ? 'The rounding digit is 9 and it goes up, so a 1 carries into the next column.' : S.n === r.half ? 'This is exactly halfway, and halfway goes up.' : `${neg(S.n)} is closer to ${neg(r.result)}, so that is the answer.`); say(`Number line from ${neg(r.low)} to ${neg(r.high)}. ${neg(S.n)} rounds to ${neg(r.result)}.`); }
     else { const [a, b] = ends(S), u = unit(S); x.readouts(S.job === 'change' ? {Start: neg(a) + u, Change: `${S.d < 0 ? '−' : '+'}${Math.abs(S.d)}`, End: neg(b) + u} : {Comparison: headline(S), Difference: Math.abs(a - b) + u});
-      x.status(S.job === 'compare' ? (a === b ? 'The two numbers are equal.' : `${neg(Math.min(a, b))} is smaller because it is further ${S.look === 'therm' ? 'down' : 'left'}.`) : a * b < 0 ? `It takes ${Math.abs(a)} to reach zero, then ${Math.abs(b)} more. ${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(S.d)}.` : S.d ? `The move stays on one side of zero and ends at ${neg(b)}.` : 'No change, so you stay where you are.'); cv.describe(`Number line from −20 to 20. ${headline(S)}.`); } },
+      x.status(S.job === 'compare' ? (a === b ? 'The two numbers are equal.' : `${neg(Math.min(a, b))} is smaller because it is further ${S.look === 'therm' ? 'down' : 'left'}.`) : a * b < 0 ? `It takes ${Math.abs(a)} to reach zero, then ${Math.abs(b)} more. ${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(S.d)}.` : S.d ? `The move stays on one side of zero and ends at ${neg(b)}.` : 'No change, so you stay where you are.'); say(`Number line from −20 to 20. ${headline(S)}.`); } },
   working: S => S.mode === 'columns' ? workColumns(S) : S.mode === 'round' ? workRound(S) : workNegative(S),
   tasks: [
     {q: 'What is the value of the 6 in 3,162,480?', answer: 60000, traps: [[6, 'That is the digit. Its value depends on its column.'], [600000, 'That is one column too far left. Count again from the units.'], [6000, 'That is one column too far right. Count again from the units.']], hint: 'Count the columns from the right: U, T, H, Th, TTh.', why: 'The 6 is in the ten thousands column, and 6 × 10,000 = 60,000.', setup: {n: 3162480, pick: 3}},

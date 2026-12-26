@@ -1,6 +1,6 @@
 import {gcd, lcm} from '../../kit/num.js'; import {AR, mr, pretty as small, charge} from '../../kit/chem.js';
-/** Small numbers written properly. An invisible joiner keeps the formula of sodium nitrite from reading as the computer word NaN. */
-export const pretty = f => small(f).replace(/NaN/g, 'Na\u2060N');
+/** Small numbers written properly. */
+export const pretty = f => small(f);
 export const PREFIX = ['', 'mono', 'di', 'tri', 'tetra', 'penta'], ROMAN = ['', 'I', 'II', 'III', 'IV'];
 /** Non-metals that can come first in a covalent name, and the ones that can come second with their -ide names. */
 export const FIRST = {C: 'carbon', N: 'nitrogen', S: 'sulfur', P: 'phosphorus', Si: 'silicon'}, SECOND = {O: ['ox', 'ide'], Cl: ['chlor', 'ide'], F: ['fluor', 'ide'], Br: ['brom', 'ide'], S: ['sulf', 'ide']};

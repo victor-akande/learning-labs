@@ -2,6 +2,7 @@ import {lab, canvas, draggable, handle, animate, text, C, calm, show} from '../.
 import {pretty, mr, AR} from '../../kit/chem.js';
 import {SUB, SETS, amounts, volume, route, std, neat, inside, MOST} from './model.js';
 import {chem} from '../formula-builder/atoms.js';
+import {checks, practice} from './practice.js';
 let cv, P = {}, vis = null, stop, top = null, held = false;
 const VAL = {mass: 'g', moles: 'n', particles: 'p'}, of = S => amounts(S.sub, S.know, S[VAL[S.know]]), short = f => SUB[f].short || SUB[f].name, kinds = (f, one) => one ? SUB[f].kind : SUB[f].kind + 's', g = x => `${show(neat(x))} g`, num = x => show(neat(x), 6), scale = n => [.1, .5, 1, 2, 5, MOST].find(t => t >= n * 1.15) || MOST;
 const pour = (from, to, secs) => { stop?.(); if (calm || from == null) { vis = to; cv.redraw(); return; } vis = from; let t = 0; stop = animate(dt => { t += dt / secs; const e = Math.min(1, t); vis = from + (to - from) * (secs > 1 ? e : 1 - (1 - e) ** 3); cv.redraw(); if (t >= 1) { vis = to; return false; } }); };
@@ -56,6 +57,7 @@ const w1 = S => S.mode === 'weigh', w2 = S => S.mode === 'compare';
 lab({title: 'Moles', level: 'S3 Chemistry · mole calculations',
   lead: 'Every full jar holds one mole. Change the amount and watch the grams, the moles and the particles move together.',
   cover: {set: {sub: 'Cu', know: 'moles', want: 'mass', n: 2.5}}, refs: [['periodic-table', 'Periodic table'], ['formula-builder', 'Formula builder']],
+  checks, practice,
   controls: [
     {id: 'mode', type: 'choice', label: 'What do you want to do?', value: 'weigh', options: [['weigh', 'Weigh one substance'], ['compare', 'Compare four']]},
     {id: 'sub', type: 'choice', label: 'Substance', value: 'H2O', options: Object.entries(SUB).map(([f, s]) => [f, `${s.name}, ${pretty(f)}`]), showIf: w1},

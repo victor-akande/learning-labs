@@ -1,8 +1,11 @@
 import {lab, canvas, el, draggable, tag, text, animate, calm, C, show, sig, sup} from '../../kit/kit.js';
-import {LIGHT, BANDS, THINGS, SIZES, LONGEST, SHORTEST, band, until, nearest, split, std, length, hertz, wave, energy, colour, hue} from './model.js';
+import {LIGHT, BANDS, THINGS, SIZES, band, until, nearest, split, std, length, hertz, wave, energy, colour, hue} from './model.js';
+import {checks, practice} from './practice.js';
 const L10 = Math.log10, FULL = [5.15, -13.15], MOON = 3.84e8, clampU = u => Math.max(-13, Math.min(5, u));
 let cv, api, view = FULL.slice(), goal = FULL, beat = 0, race = null, box, card, raceBtn, w;
 const bandView = i => { const a = L10(BANDS[i].from), b = L10(until(i)), m = (a - b) * .07; return [Math.min(FULL[0], a + m), Math.max(FULL[1], b - m)]; };
+/** The wavelength as text, or a question mark while the student is working it out. */
+const lengthNow = sf => api.hushed && (api.asking || api.S.give === 'f') ? '?' : length(w.l, sf);
 const paint = (l, i = band(l)) => BANDS[i].id === 'light' ? colour(l * 1e9) : BANDS[i].color;
 
 /* ---------- objects drawn to scale: each fills a box of size s with its bottom at (x, y) ---------- */
@@ -32,10 +35,10 @@ function compare(ctx, wide, h) { const o = nearest(w.l), tiny = w.l < .07 * o.si
   const x0 = x + ow + 18, x1 = wide - 14, mid = (top + floor) / 2 + 8, amp = Math.min(room * .3, 34, Math.max(9, px * .5)); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x1, mid); ctx.stroke(); ripple(ctx, x0, x1, mid, px, amp, paint(w.l, w.i), beat);
   // one wavelength, crest to crest, moving with the wave
   let c = x0 + ((((beat / 6.283 + .25) % 1) + 1) % 1) * px; const y = mid - amp - 12; if (c + px < x1) { ctx.strokeStyle = C.ink; ctx.lineWidth = 1.75; ctx.beginPath(); ctx.moveTo(c, y - 5); ctx.lineTo(c, y + 5); ctx.moveTo(c + px, y - 5); ctx.lineTo(c + px, y + 5); ctx.moveTo(c, y); ctx.lineTo(c + px, y); ctx.stroke(); }
-  text(ctx, `Wavelength ${length(w.l)}`, x0, 24, {size: wide < 420 ? 14 : 16, bold: 1}); text(ctx, tiny ? 'part of an atom' : o.short, x, 24, {size: 13, color: C.mute}); text(ctx, wide < 420 ? 'Drawn to the same scale' : 'The wave and the object are drawn to the same scale', wide - 14, h - 10, {size: 12, color: C.mute, align: 'right'}); }
+  text(ctx, `Wavelength ${lengthNow()}`, x0, 24, {size: wide < 420 ? 14 : 16, bold: 1}); text(ctx, tiny ? 'part of an atom' : o.short, x, 24, {size: 13, color: C.mute}); text(ctx, wide < 420 ? 'Drawn to the same scale' : 'The wave and the object are drawn to the same scale', wide - 14, h - 10, {size: 12, color: C.mute, align: 'right'}); }
 /** Two waves sent from the Earth to the Moon at the same moment. */
 function lanes(ctx, wide, h, S) { const j = BANDS.findIndex(b => b.id === S.versus), l2 = Math.sqrt(BANDS[j].from * until(j)), other = {l: l2, i: j}, x0 = 40, x1 = wide - 40, done = race == null ? 1 : Math.min(1, race), head = x0 + (x1 - x0) * done, seen = l => 9 + (L10(l) + 13) / 18 * 60;
-  text(ctx, 'Race from the Earth to the Moon, in real time', 14, 22, {size: wide < 420 ? 13 : 15, bold: 1}); [w, other].forEach((q, k) => { const y = 62 + k * (h - 56) / 2, two = BANDS[q.i]; ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); if (done > .01) ripple(ctx, x0, head, y, seen(q.l), 10, paint(q.l, q.i), race == null ? beat : (x1 - x0) * done / seen(q.l) * 6.283); disc(ctx, x0 - 14, y, 12, '#2f7ed8'); disc(ctx, x0 - 18, y - 3, 5, '#4f9a5b'); disc(ctx, x1 + 14, y, 9, '#b9c0cc'); disc(ctx, x1 + 11, y - 2, 2.5, '#8d96a5'); text(ctx, `${two.name}, ${length(q.l, 2)}`, x0, y - 17, {size: 13}); });
+  text(ctx, 'Race from the Earth to the Moon, in real time', 14, 22, {size: wide < 420 ? 13 : 15, bold: 1}); [w, other].forEach((q, k) => { const y = 62 + k * (h - 56) / 2, two = BANDS[q.i]; ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); if (done > .01) ripple(ctx, x0, head, y, seen(q.l), 10, paint(q.l, q.i), race == null ? beat : (x1 - x0) * done / seen(q.l) * 6.283); disc(ctx, x0 - 14, y, 12, '#2f7ed8'); disc(ctx, x0 - 18, y - 3, 5, '#4f9a5b'); disc(ctx, x1 + 14, y, 9, '#b9c0cc'); disc(ctx, x1 + 11, y - 2, 2.5, '#8d96a5'); text(ctx, `${two.name}, ${q === w ? lengthNow(2) : length(q.l, 2)}`, x0, y - 17, {size: 13}); });
   text(ctx, `${show(done * MOON / LIGHT, 2)} s`, wide - 14, h - 10, {size: 16, bold: 1, align: 'right'}); text(ctx, 'Sizes not to scale', 14, h - 10, {size: 12, color: C.mute}); }
 /** Prints labels in as many rows as they need, with a line up to the strip. */
 function pins(ctx, list, b, y, rows) { const used = Array(rows).fill(-99); for (const p of list) { ctx.font = '400 12px Lexend, Verdana, sans-serif'; const k = ctx.measureText(p.t).width / 2 + 5, x = Math.max(b.l + k - 8, Math.min(b.r - k + 8, p.x)), r = used.findIndex(e => x - k > e); if (r < 0) continue; used[r] = x + k; const yy = y + 18 + r * 19; ctx.strokeStyle = p.on ? C.ink : C.line; ctx.lineWidth = p.on ? 2 : 1; ctx.beginPath(); ctx.moveTo(p.x, y); ctx.lineTo(p.x, yy - 11); ctx.stroke(); p.at = [x, yy, k]; }
@@ -60,23 +63,23 @@ function scales(ctx, b, small) { const span = view[0] - view[1], per = (b.r - b.
   L.sort((p, q) => q[0] - p[0]); F.sort((p, q) => q[0] - p[0]); put(L, y + 18, true); text(ctx, 'wavelength in metres'.replace('metres', fine ? 'm or nm' : 'metres'), (b.l + b.r) / 2, y + 33, {size: 12, color: C.mute, align: 'center'}); put(F, y + 54, false); text(ctx, 'frequency in hertz', (b.l + b.r) / 2, y + 69, {size: 12, color: C.mute, align: 'center'}); }
 
 /* ---------- page ---------- */
-function facts() { const q = BANDS[w.i]; card.replaceChildren(el('h2', {style: 'margin:0 0 .5rem'}, q.name), el('dl', {style: 'display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem;margin:0'}, [['Comes from', q.source], ['Detected by', q.detect], ['Used for', q.uses], ['Danger', q.danger]].flatMap(([a, b]) => [el('dt', {style: 'color:var(--mute)'}, a), el('dd', {style: 'margin:0'}, b)]))); }
+function facts() { card.hidden = api.hushed; const q = BANDS[w.i]; card.replaceChildren(el('h2', {style: 'margin:0 0 .5rem'}, q.name), el('dl', {style: 'display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem;margin:0'}, [['Comes from', q.source], ['Detected by', q.detect], ['Used for', q.uses], ['Danger', q.danger]].flatMap(([a, b]) => [el('dt', {style: 'color:var(--mute)'}, a), el('dd', {style: 'margin:0'}, b)]))); }
 function say(S, changed) { const q = BANDS[w.i], t = S.thing !== 'own' && THINGS.find(t => t.id === S.thing), o = nearest(w.l), r = w.l / o.size;
   if (S.versus !== 'none') return race != null && race >= 1 ? 'A draw. Every electromagnetic wave travels at 3 × 10⁸ m/s through space, whatever its wavelength.' : 'Predict which wave reaches the Moon first, then press Race.';
   if (t) return `${t.name}: a typical wavelength is ${length(w.l)}, so it is ${q.id === 'light' ? 'visible light' : `in the ${q.id === 'radio' ? 'radio' : q.id === 'micro' ? 'microwave' : q.id === 'x' ? 'X-ray' : q.id === 'gamma' ? 'gamma ray' : q.name.toLowerCase()} part of the spectrum`}.`;
   if (q.id === 'light') return `This is ${hue(w.l * 1e9)} light. Our eyes can detect only this narrow part of the spectrum, from about 700 nm (red) to 400 nm (violet).`;
   return w.l < .07 * o.size ? `One wave is about ${show(sig(o.size / w.l, 1))} times smaller than an atom.` : `One wave is about ${r > 1.15 ? `${show(sig(r, 2))} times as long as` : r < .87 ? `${show(sig(1 / r, 2))} times smaller than` : 'the same size as'} ${o.words.split(',')[0]}.`; }
-const bits = (x, sf) => { const {n, p} = split(x, sf); return `(${show(n)} × 10${sup(p)})`; };
 const near = (a, b) => Math.abs(a / b - 1) < .006;
 lab({title: 'Electromagnetic spectrum', level: 'S4 Physics · electromagnetic waves', lead: 'Drag the yellow marker from radio waves to gamma rays. Zoom in to see what each band is used for.',
   cover: {set: {ln: 1.43, lp: -1, thing: 'phone'}, wait: 500}, refs: [['waves', 'Waves in 3D'], ['ripple-tank', 'Ripple tank'], ['physics-formulas', 'Physics formula finder']],
+  checks, practice,
   controls: [
     {id: 'thing', type: 'choice', label: 'Jump to', value: 'own', options: [['own', 'My own wave'], ...THINGS.map(t => [t.id, t.name])]},
     {id: 'give', type: 'choice', label: 'Set the wave by its', value: 'l', options: [['l', 'Wavelength'], ['f', 'Frequency']]},
     {id: 'ln', type: 'range', label: 'Wavelength: number', min: 1, max: 9.99, step: .01, value: 5.5, unit: '×', showIf: S => S.give === 'l'}, {id: 'lp', type: 'range', label: 'Wavelength: power of 10', min: -13, max: 4, value: -7, unit: 'm', showIf: S => S.give === 'l', help: 'For 5.5 × 10⁻⁷ m, the number is 5.5 and the power is −7.'},
     {id: 'fn', type: 'range', label: 'Frequency: number', min: 1, max: 9.99, step: .01, value: 5.45, unit: '×', showIf: S => S.give === 'f'}, {id: 'fp', type: 'range', label: 'Frequency: power of 10', min: 3, max: 21, value: 14, unit: 'Hz', showIf: S => S.give === 'f', help: 'For 100 MHz, write 1 × 10⁸ Hz.'},
     {id: 'zoom', type: 'check', label: 'Zoom in on this band', value: false},
-    {id: 'versus', type: 'choice', label: 'Race it against', value: 'none', options: [['none', 'No race'], ...BANDS.map(b => [b.id, b.name])]}],
+    {id: 'versus', more: true, type: 'choice', label: 'Race it against', value: 'none', options: [['none', 'No race'], ...BANDS.map(b => [b.id, b.name])]}],
   presets: [['Visible light', {zoom: true}], ['Microwave oven', {thing: 'oven', ln: 1.22, lp: -1}], ['Body heat', {thing: 'body', ln: 1, lp: -5}], ['FM radio by frequency', {give: 'f', fn: 1, fp: 8}], ['Dentist’s X-ray', {thing: 'dentist', ln: 3, lp: -11}], ['Radio against gamma', {ln: 3, lp: 0, versus: 'gamma'}]],
   scenarios: [
     {title: 'Sunburn on a cloudy day', story: 'You spend a cloudy day at the loch and still get burned. Some of the Sun’s ultraviolet passes through cloud, and your eyes cannot see it.', ask: 'Compare sunburn with green light. Which has the higher frequency? How does its energy compare?', set: {thing: 'burn', ln: 3.05, lp: -7, zoom: true}},
@@ -88,7 +91,7 @@ lab({title: 'Electromagnetic spectrum', level: 'S4 Physics · electromagnetic wa
     const l = S.ln * 10 ** S.lp, f = S.fn * 10 ** S.fp; if (!near(l * f, LIGHT)) { if (S.give === 'l') { const q = split(LIGHT / l); S.fn = q.n; S.fp = q.p; } else { let q = split(LIGHT / f); if (q.p > 4) q = {n: 9.99, p: 4}; S.ln = q.n; S.lp = q.p; } }
     if (t && !near(S.ln * 10 ** S.lp, t.l)) S.thing = 'own'; },
   start(a) { api = a; const {S} = a; w = wave(S);
-    cv = canvas(a.view, W => W < 520 ? 146 + 292 : 206 + 280, (c, W, h) => draw(c, W, h, S), 'The electromagnetic spectrum'); card = el('div', {style: 'padding:.8rem .9rem;border-top:1px solid var(--line);background:var(--paper)'}); a.view.after(card);
+    cv = canvas(a.view, W => W < 520 ? 146 + 292 : 206 + 280, (c, W, h) => draw(c, W, h, S), 'The electromagnetic spectrum'); card = el('div', {style: 'padding:.8rem .9rem;border-top:1px solid var(--line);background:var(--paper)'}); a.view.after(card); addEventListener('hush', facts);
     raceBtn = a.button('Race', () => { race = calm ? 1 : 0; a.status(say(S, [])); cv.redraw(); }, 'main');
     draggable(cv.c, {grab: (x, y) => box && y > box.t - 52 && y < box.b + 24 ? 'm' : null, move: (k, x) => { const q = split(10 ** clampU(box.ux(Math.max(box.l, Math.min(box.r, x))))); if (q.p > 4) Object.assign(q, {n: 9.99, p: 4}); if (S.give === 'l') a.set({ln: q.n, lp: q.p}); else { const f = split(LIGHT / (q.n * 10 ** q.p)); a.set({fn: f.n, fp: f.p}); } }});
     animate(dt => { let go = false; if (!calm) { beat += dt * 2.6; go = true; } if (race != null && race < 1) { race = Math.min(1, race + dt * LIGHT / MOON); if (race === 1) a.status(say(S, [])); go = true; } const d = [goal[0] - view[0], goal[1] - view[1]]; if (Math.abs(d[0]) + Math.abs(d[1]) > .002) { const k = calm ? 1 : Math.min(1, dt * 7); view = [view[0] + d[0] * k, view[1] + d[1] * k]; go = true; } if (go) cv.redraw(); }); },

@@ -2,6 +2,7 @@ import {lab, el, calm, show, sig, animate} from '../../kit/kit.js';
 import {stage3d, solid, glass, label3d, empty} from '../../kit/stage3d.js';
 import {Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TubeGeometry, ExtrudeGeometry, CatmullRomCurve3, Shape, Vector2, Vector3, Raycaster, CanvasTexture, SRGBColorSpace, MeshStandardMaterial, DirectionalLight} from '../../vendor/three.min.js';
 import {APPLIANCES, PINS, RIGHT, WIRE, current, amps, inspect, verdict, insert, working, power, metal, nameOf, TRAVEL} from './model.js';
+import {checks, practice} from './practice.js';
 // One unit is 1 cm. The wiring side faces +z and the pins point to −z.
 const SPOT = {top: [0, 1.5], left: [-1.11, -.72], right: [1.11, -.72]}, END = {top: [0, 1.12, .62], left: [-1.11, -.95, .62], right: [1.72, -1.02, .62]}, FREE = {brown: [.75, -.5, .95], blue: [-.62, -.35, .95], green: [.05, .25, .95]}, OUT = {brown: .17, blue: -.17, green: 0};
 const HEX = {brown: '#7a4526', blue: '#2b6fd6', green: '#2f9e44'}, FUSE = {3: '#c8322b', 5: '#2b2f3a', 13: '#7a4526'};
@@ -64,6 +65,7 @@ lab({title: 'The UK plug in 3D', level: 'S4 Physics · electricity',
   lead: 'Wire the plug, choose the fuse and test it. This is a model. Never open a real plug that is plugged in, and ask an adult for help with any real wiring.',
   cover: {set: {app: 'toaster', ...done, fuse: 13}, wait: 1500},
   refs: [['mains-safety', 'Mains electricity and safety'], ['circuits', 'Circuit builder'], ['physics-formulas', 'Physics formula finder']],
+  checks, practice,
   controls: [
     {id: 'mode', type: 'choice', label: 'What do you want to do?', value: 'wire', options: [['wire', 'Wire a plug'], ['socket', 'Push it into a socket']]},
     {id: 'app', type: 'choice', label: 'Appliance', value: 'toaster', options: Object.entries(APPLIANCES).map(([k, v]) => [k, k === 'own' ? v.name : `${v.name}, ${show(v.P)} W`]), showIf: wire, help: 'Typical powers. The rating plate on a real appliance gives its own.'},

@@ -132,3 +132,10 @@ export function count(id, n = 1) { const f = M[id].f, a = atoms(f), one = Object
 const UP = {'-1': '⁻', '-2': '²⁻', '-3': '³⁻', 1: '⁺'};
 /** Formula as printed, with the charge on an ion. */
 export const formula = id => pretty(M[id].f) + (UP[M[id].q] || '');
+export const NAME = {H: 'hydrogen', C: 'carbon', N: 'nitrogen', O: 'oxygen', F: 'fluorine', Cl: 'chlorine', Br: 'bromine', I: 'iodine', S: 'sulfur', P: 'phosphorus', Si: 'silicon', Na: 'sodium', Cu: 'copper'};
+/** Atoms of each element in n molecules: tally('NH3', 4) → {N: 4, H: 12}. */
+export const tally = (id, n = 1) => Object.fromEntries(count(id).parts.map(q => [q.e, q.k * n]));
+/** Shared pairs in one molecule. A double bond is two pairs. */
+export const sharedPairs = id => shape(id).bonds.reduce((t, b) => t + b[2], 0);
+/** The atom with the most outer electrons, which is the one worth looking at in the shared-pair picture. */
+export const heavy = id => electrons(id).reduce((a, b) => b.own > a.own ? b : a);

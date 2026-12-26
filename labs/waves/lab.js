@@ -2,8 +2,9 @@ import {lab, canvas, el, draggable, handle, tag, text, animate, calm, C, show, s
 import {stage3d, glass, solid, label3d, empty} from '../../kit/stage3d.js';
 import {Group, Mesh, InstancedMesh, Matrix4, Color, SphereGeometry, TorusGeometry, BoxGeometry, CylinderGeometry, ConeGeometry, DoubleSide} from '../../vendor/three.min.js';
 import {wave, sideways, along, squash, points, judge, secs, metres, count, solve, SOUND_SLOW} from './model.js';
+import {checks, practice} from './practice.js';
 const BEADS = 121, RINGS = 100, DOTS = 1500, WIDE = 10, NOW = {ph: .4, sweep: 0, play: !calm};
-let span = 10, w, s3, parts, cv, P, freeze, step;
+let span = 10, w, s3, parts, cv, P, freeze, step, page;
 const trans = S => S.kind !== 'long', long = S => S.kind !== 'trans', window_ = w => w.sound ? .02 : 4, tNow = () => NOW.ph / w.f;
 const NAME = {trans: ['bead', 'bead'], long: ['coil', 'coil'], both: ['bead and coil', 'bead and coil']}, thing = S => w.sound ? 'particle' : NAME[S.kind][0];
 
@@ -67,7 +68,7 @@ function overTime(ctx, b, S) { const W = window_(w), t = tNow(), f = trans(S) ? 
   ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.l, b.t); ctx.lineTo(b.l, b.b); ctx.lineTo(b.r, b.b); ctx.stroke(); for (let i = 0; i <= 4; i++) text(ctx, show(i / 4 * W * (w.sound ? 1000 : 1)), sx(i / 4 * W), b.b + 18, {size: 12, color: C.mute, align: 'center'});
   text(ctx, `time (${w.sound ? 'ms' : 's'}), movement (${w.sound ? 'μm' : 'cm'})`, (b.l + b.r) / 2, b.b + 38, {size: 13, align: 'center'});
   // the period, marked between two crests (only when both are on the graph)
-  if (S.names && !w.one) { const first = (((.25 - w.f * (t - NOW.sweep - S.mark / w.v)) % 1) + 1) % 1 / w.f; if (first + w.T <= W && sx(w.T) - b.l > 14) { const y = b.t + 1; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; arrow(ctx, sx(first), y, sx(first + w.T), y); tag(ctx, `T = ${secs(w.T)}`, sx(first + w.T / 2), b.b - 13, {size: 13, w: b.r + 14}); ctx.setLineDash([2, 3]); ctx.beginPath(); for (const q of [first, first + w.T]) { ctx.moveTo(sx(q), y); ctx.lineTo(sx(q), b.b); } ctx.stroke(); ctx.setLineDash([]); } } }
+  if (S.names && !w.one) { const first = (((.25 - w.f * (t - NOW.sweep - S.mark / w.v)) % 1) + 1) % 1 / w.f; if (first + w.T <= W && sx(w.T) - b.l > 14) { const y = b.t + 1; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; arrow(ctx, sx(first), y, sx(first + w.T), y); tag(ctx, `T = ${page?.hushed ? '?' : secs(w.T)}`, sx(first + w.T / 2), b.b - 13, {size: 13, w: b.r + 14}); ctx.setLineDash([2, 3]); ctx.beginPath(); for (const q of [first, first + w.T]) { ctx.moveTo(sx(q), y); ctx.lineTo(sx(q), b.b); } ctx.stroke(); ctx.setLineDash([]); } } }
 function draw(ctx, W, h, S) { if (!w) return; const two = W > 620, m = W / 2; if (two) { side(ctx, {l: 24, t: 34, r: m - 24, b: h - 50}, S); overTime(ctx, {l: m + 46, t: 34, r: W - 18, b: h - 50}, S); } else { side(ctx, {l: 20, t: 34, r: W - 20, b: h / 2 - 50}, S); overTime(ctx, {l: 44, t: h / 2 + 34, r: W - 18, b: h - 50}, S); } }
 
 /* ---------- page ---------- */
@@ -83,6 +84,7 @@ function say(S, changed) { const n = w.name, half = judge(Math.abs(S.r2 - S.r1),
   return S.kind === 'trans' ? 'Transverse: each bead vibrates up and down, at right angles to the direction the energy travels.' : S.kind === 'long' ? `Longitudinal: each ${thing(S)} vibrates forwards and backwards, in the same direction as the energy travels.` : 'The two waves have the same speed, frequency and wavelength. Compare which way the orange bead and the orange coil move.'; }
 lab({title: 'Waves in 3D', level: 'S4 Physics · wave properties', lead: 'Send waves along a rope, a spring or a tube of air. Follow the orange particle: does it travel with the wave?',
   cover: {set: {kind: 'both', f: 1.2, a: 45}, wait: 900}, refs: [['ripple-tank', 'Ripple tank'], ['em-spectrum', 'Electromagnetic spectrum'], ['physics-formulas', 'Physics formula finder']],
+  checks, practice,
   controls: [
     {id: 'kind', type: 'choice', label: 'Type of wave', value: 'trans', options: [['trans', 'Transverse'], ['long', 'Longitudinal'], ['both', 'Both']]},
     {id: 'rope', type: 'choice', label: 'Rope', value: 'slack', options: [['slack', 'Slack, 3 m/s'], ['tight', 'Tight, 6 m/s'], ['own', 'My own speed']], showIf: trans},
@@ -92,12 +94,12 @@ lab({title: 'Waves in 3D', level: 'S4 Physics · wave properties', lead: 'Send w
     {id: 'fs', type: 'range', label: 'Frequency', min: 50, max: 1000, step: 5, value: 170, unit: 'Hz', showIf: sound, help: 'The sound of a deep voice is near 100 Hz. A whistle is near 1000 Hz.'},
     {id: 'a', type: 'range', label: 'Amplitude', min: 5, max: 60, step: 5, value: 45, unit: 'cm', showIf: S => !sound(S)},
     {id: 'as', type: 'range', label: 'Amplitude', min: 1, max: 10, step: .5, value: 6, unit: 'μm', showIf: sound, help: 'μm means millionths of a metre. The picture shows the movement far bigger than it really is.'},
-    {id: 'send', type: 'choice', label: 'Send', value: 'wave', options: [['wave', 'Wave after wave'], ['one', 'One wave only']]},
-    {id: 'pace', type: 'range', label: 'Playback speed', min: .1, max: 1, step: .1, value: 1, unit: '×', help: `Sound in air, water and steel is always slowed a further ${SOUND_SLOW} times.`},
-    {id: 'mark', type: 'range', label: 'Place of the orange particle', min: 0, max: () => span, step: .1, value: 4, unit: 'm'},
-    {id: 'ruler', type: 'check', label: 'Use the ruler', value: true}, {id: 'r1', type: 'range', label: 'Ruler starts at', min: 0, max: () => span, step: .01, value: 1, unit: 'm', showIf: S => S.ruler}, {id: 'r2', type: 'range', label: 'Ruler ends at', min: 0, max: () => span, step: .01, value: 3, unit: 'm', showIf: S => S.ruler},
-    {id: 'names', type: 'check', label: 'Show the names of the parts', value: true},
-    {id: 'find', type: 'choice', label: 'In the worked solution, find the', value: 'l', options: [['l', 'Wavelength'], ['f', 'Frequency'], ['v', 'Speed']]}],
+    {id: 'send', type: 'choice', label: 'Send', value: 'wave', options: [['wave', 'Wave after wave'], ['one', 'One wave only']], more: true},
+    {id: 'pace', more: true, type: 'range', label: 'Playback speed', min: .1, max: 1, step: .1, value: 1, unit: '×', help: `Sound in air, water and steel is always slowed a further ${SOUND_SLOW} times.`},
+    {id: 'mark', more: true, type: 'range', label: 'Place of the orange particle', min: 0, max: () => span, step: .1, value: 4, unit: 'm'},
+    {id: 'ruler', more: true, type: 'check', label: 'Use the ruler', value: true}, {id: 'r1', more: true, type: 'range', label: 'Ruler starts at', min: 0, max: () => span, step: .01, value: 1, unit: 'm', showIf: S => S.ruler}, {id: 'r2', more: true, type: 'range', label: 'Ruler ends at', min: 0, max: () => span, step: .01, value: 3, unit: 'm', showIf: S => S.ruler},
+    {id: 'names', more: true, type: 'check', label: 'Show the names of the parts', value: true},
+    {id: 'find', more: true, type: 'choice', label: 'The steps show how to find the', value: 'l', options: [['l', 'Wavelength'], ['f', 'Frequency'], ['v', 'Speed']]}],
   presets: [['Rope wave', {}], ['Slinky spring', {kind: 'long', f: 1}], ['Side by side', {kind: 'both', rope: 'own', v: 4}], ['Sound in air', {kind: 'long', stuff: 'air'}], ['One wave only', {send: 'one', rope: 'tight', f: 2, pace: .5}], ['Tight rope, fast shake', {rope: 'tight', f: 3}]],
   scenarios: [
     {title: 'Battle ropes at the gym', story: 'You shake the end of a heavy gym rope up and down twice every second. The waves run along it at 5 m/s. The rope is tied to the wall, so it never leaves your hands.', ask: 'Predict the wavelength, then measure it with the ruler. What must you do to your hands to make the wavelength shorter?', set: {rope: 'own', v: 5, f: 2}},
@@ -105,7 +107,7 @@ lab({title: 'Waves in 3D', level: 'S4 Physics · wave properties', lead: 'Send w
     {title: 'Listening under water', story: 'A dolphin and a swimmer hear the same 500 Hz note. One hears it through sea water, the other through the air above.', ask: 'Switch between air and water. The frequency stays at 500 Hz. How does the wavelength change, and why?', set: {kind: 'long', stuff: 'air', fs: 500}},
     {title: 'Stadium wave', story: 'At a football match, fans stand up and sit down one after another. The wave goes round the ground at about 12 m/s, but every fan stays at their own seat.', ask: 'The orange bead is one fan. Send one wave only. Is this wave transverse or longitudinal? What has travelled round the ground?', set: {rope: 'own', v: 12, f: 1, send: 'one', pace: .5}},
     {title: 'Tapping on a pipe', story: 'Someone upstairs taps a steel radiator pipe. You can hear the tap through the pipe a moment before you hear it through the air.', ask: 'Compare air and steel with One wave only. How many times faster is the sound in steel?', set: {kind: 'long', stuff: 'steel', fs: 1000, send: 'one'}}],
-  start(api) { const {S} = api; w = wave(S); if (api.view.clientWidth < 480) span = 6; build(api.view);
+  start(api) { const {S} = api; page = api; w = wave(S); if (api.view.clientWidth < 480) span = 6; build(api.view);
     const flat = el('div'); api.view.after(flat); flat.style.borderTop = '1px solid ' + C.line; cv = canvas(flat, W => W > 620 ? 270 : 500, (c, W, h) => draw(c, W, h, S), 'Side view of the wave and a graph of one particle');
     draggable(cv.c, {grab: (x, y) => { if (!P || !S.ruler || Math.abs(y - P.y) > 26) return null; const a = Math.abs(P.sx(S.r1) - x), b = Math.abs(P.sx(S.r2) - x); return Math.min(a, b) > 26 ? null : a < b ? 'r1' : 'r2'; }, move: (k, x) => api.set({[k]: Math.max(0, Math.min(span, P.ux(x)))})});
     const look = () => { freeze.textContent = NOW.play ? 'Freeze' : 'Play'; }; freeze = api.button('Freeze', () => { NOW.play = !NOW.play; look(); cv.redraw(); }, 'main'); step = api.button('Step on ¼ of a wave', () => { NOW.play = false; look(); on(.25 / w.f); cv.redraw(); }); look();

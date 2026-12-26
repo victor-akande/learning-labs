@@ -37,27 +37,33 @@ function drawCircuit(ctx, w, h, S) {
   const parts = p.comps.map((c, i) => ({...c, i, ...s.parts[i], lamp: isLamp(i), broken: S.broken === i}));
   for (const q of parts) if (q.lamp) glow(ctx, q);
   for (const a of p.wires) line(ctx, a.pts, '#7d8aa3', 3);
-  for (const d of p.dots) disc(ctx, ...d, 5, C.ink);
   // The dots on the battery wire run from right to left on screen, so every path is listed in the direction from + to −.
   if (S.flow !== 'none') for (const a of p.wires) { const I = current(a.who), pts = a.back ? [[p.L, p.main], [p.L, TOP], [p.R, TOP], [p.R, p.main]] : a.pts, dir = a.back ? -1 : 1; flow(ctx, pts, sign * dir * clock * Math.min(4, I) * 70, hue); }
+  for (const d of p.dots) disc(ctx, ...d, 5.5, C.ink);
   for (const q of parts) q.lamp ? lamp(ctx, q) : resistor(ctx, q.x, q.y, q.broken);
   const half = battery(ctx, p.bx, TOP, S.V); text(ctx, `${tidy(S.V)} V`, p.bx, TOP - 24, {size: 15, bold: 1, align: 'center'}); lever(ctx, p.sw, TOP, S.on); text(ctx, S.on ? 'switch closed' : 'switch open', p.sw, TOP - 24, {size: 13, color: S.on ? C.mute : C.bad, align: 'center'});
   // Meters
-  spots = {sw: [p.sw, TOP], A: {main: [p.R, p.main - Math.min(56, (p.main - TOP) / 2)]}, V: {battery: [p.bx, TOP + 40]}}; parts.forEach(q => { spots.A[q.i + 1] = [q.ax, q.y]; spots.V[q.i + 1] = [q.x, q.y + 38]; });
-  const a = spots.A[S.A], v = spots.V[S.M], leg = S.M === 'battery' ? half + 5 : HALF + 4, vy = S.M === 'battery' ? TOP : parts[S.M - 1].y, dragging = held && held.kind;
+  spots = {sw: [p.sw, TOP], A: {main: [p.R, TOP + Math.min(76, (p.main - TOP) / 2)]}, V: {battery: [p.bx, TOP + 40]}}; parts.forEach(q => { spots.A[q.i + 1] = [q.ax, q.y]; spots.V[q.i + 1] = [q.x, q.y + 38]; });
+  const a = spots.A[S.A], v = spots.V[S.M], leg = S.M === 'battery' ? Math.max(22, half + 5) : HALF + 4, vy = S.M === 'battery' ? TOP : parts[S.M - 1].y, dragging = held && held.kind;
   line(ctx, [[v[0] - leg, vy], [v[0] - leg, v[1]], [v[0] + leg, v[1]], [v[0] + leg, vy]], '#7d8aa3', 2.5); disc(ctx, v[0] - leg, vy, 3.5, C.ink); disc(ctx, v[0] + leg, vy, 3.5, C.ink);
   if (dragging) for (const [x, y] of Object.values(spots[held.kind])) { ctx.setLineDash([4, 3]); disc(ctx, x, y, 18, null, held.kind === 'A' ? C.orange : C.blue, 2); ctx.setLineDash([]); }
   meter(ctx, ...v, 'V', C.blue, dragging === 'V'); meter(ctx, ...a, 'A', C.orange, dragging === 'A');
   const readA = S.A === 'main' ? s.I : s.parts[S.A - 1].I, readV = S.M === 'battery' ? S.V : s.parts[S.M - 1].V, side = S.M === 'battery' || p.rows > 1;
   S.A === 'main' ? text(ctx, amps(readA), a[0] - 20, a[1] + 5, {size: 14, bold: 1, color: C.orange, align: 'right'}) : tag(ctx, amps(readA), a[0], a[1] + 26, {size: 13, color: C.orange, bg: 'transparent'});
-  side ? text(ctx, `${tidy(readV)} V`, v[0] + leg + 7, v[1] + 5, {size: 14, bold: 1, color: C.blue}) : text(ctx, `${tidy(readV)} V`, v[0], v[1] + 31, {size: 14, bold: 1, color: C.blue, align: 'center'});
+  const tight = S.M !== 'battery' && parts[S.M - 1].slot < 160;
+  side ? text(ctx, `${tidy(readV)} V`, v[0] + (tight ? -1 : 1) * (leg + 7), v[1] + 5, {size: 14, bold: 1, color: C.blue, align: tight ? 'right' : 'left'}) : text(ctx, `${tidy(readV)} V`, v[0], v[1] + 31, {size: 14, bold: 1, color: C.blue, align: 'center'});
   // Names and readings above each component
   for (const q of parts) { const name = q.lamp ? `Lamp ${q.i + 1}` : NAME[q.i], ohms = q.broken ? 'broken' : `${tidy(q.R)} Ω`, i = amps(q.I), u = `${tidy(q.V)} V`, W = `${tidy(sig(q.P, 3))} W`;
     const rows = q.slot < 118 ? [name, ohms, ...(S.values ? [u, i, W] : [])] : q.slot < 230 ? [`${name}: ${ohms}`, ...(S.values ? [`${u}, ${i}`, W] : [])] : [`${name}: ${ohms}`, ...(S.values ? [`${u}, ${i}, ${W}`] : [])];
     rows.forEach((t, k) => text(ctx, t, q.x, q.y - 23 - (rows.length - 1 - k) * 16, {size: 13, bold: k === 0, color: t.includes('broken') ? C.bad : k ? C.mute : C.ink, align: 'center'})); }
+  if (S.layout[0] === 's' && S.values && s.live) share(ctx, p, h - 82, S, parts);
   if (S.flow !== 'none') text(ctx, s.live ? S.flow === 'electrons' ? 'Blue dots: electrons, moving from − to +' : 'Orange dots: conventional current, + to −' : 'The dots have stopped: no current', w / 2, h - 8, {size: 13, color: hue, align: 'center'});
   if (held) meter(ctx, held.x, held.y, held.kind, held.kind === 'A' ? C.orange : C.blue);
 }
+
+/** A bar as long as the battery voltage, cut into the share that each series component takes. */
+function share(ctx, p, y, S, parts) { const w = p.small ? p.R - p.L : 460, x0 = p.small ? p.L : p.bx - w / 2; let x = x0; text(ctx, `How the ${tidy(S.V)} V is shared`, x0, y - 9, {size: 13, color: C.mute});
+  parts.forEach((q, i) => { const k = q.V / S.V * w; ctx.fillStyle = [C.blueSoft, C.orangeSoft, C.amberSoft][i]; ctx.fillRect(x, y, k, 30); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, k, 30); const name = q.lamp ? `Lamp ${i + 1}` : NAME[i], long = `${name}: ${tidy(q.V)} V`; ctx.font = '400 13px Lexend, Verdana, sans-serif'; const label = [long, `${tidy(q.V)} V`, String(i + 1)].find(t => ctx.measureText(t).width < k - 8); if (label) text(ctx, label, x + k / 2, y + 20, {size: 13, align: 'center'}); x += k; }); }
 
 /** Voltage against current for a resistor and a filament lamp, beside the circuit that measures them. */
 function drawGraph(ctx, w, h, S) {
@@ -73,7 +79,7 @@ function drawGraph(ctx, w, h, S) {
   const L = small ? 24 : 30, R = small ? w - 24 : w * .33, T = small ? 38 : 64, B = small ? 92 : 214, cx = (L + R) / 2, sign = S.flow === 'conventional' ? 1 : -1; line(ctx, [[L, T], [R, T], [R, B], [L, B], [L, T]], '#7d8aa3', 3);
   if (S.flow !== 'none') flow(ctx, [[cx, T], [L, T], [L, B], [R, B], [R, T], [cx, T]], sign * clock * Math.min(4, I) * 70, S.flow === 'conventional' ? C.orange : C.blue);
   battery(ctx, cx, T, S.V); text(ctx, `${tidy(S.V)} V`, cx, T - 21, {size: 14, bold: 1, align: 'center'}); const q = {x: cx, y: B, P, broken: false}; if (S.part === 'lamp') { glow(ctx, q); lamp(ctx, q); } else resistor(ctx, cx, B); meter(ctx, L + (small ? 46 : 34), B, 'A', C.orange); text(ctx, amps(I), L + (small ? 46 : 34), B - 21, {size: 13, bold: 1, color: C.orange, align: 'center'});
-  line(ctx, [[cx - 26, B], [cx - 26, B + 38], [cx + 26, B + 38], [cx + 26, B]], '#7d8aa3', 2.5); meter(ctx, cx, B + 38, 'V', C.blue); text(ctx, `${tidy(S.V)} V`, cx + 34, B + 43, {size: 13, bold: 1, color: C.blue}); text(ctx, S.part === 'lamp' ? `R = ${tidy(S.V / I)} Ω now` : `R = ${tidy(S.R)} Ω`, cx + 30, B - 21, {size: 13, bold: 1});
+  line(ctx, [[cx - 26, B], [cx - 26, B + 38], [cx + 26, B + 38], [cx + 26, B]], '#7d8aa3', 2.5); meter(ctx, cx, B + 38, 'V', C.blue); text(ctx, `${tidy(S.V)} V`, cx + 34, B + 43, {size: 13, bold: 1, color: C.blue}); text(ctx, S.part === 'lamp' ? `${tidy(S.V / I)} Ω` : `${tidy(S.R)} Ω`, cx + 34, B - 21, {size: 13, bold: 1});
   if (!small) { const say = S.part === 'lamp' ? ['The filament gets hotter,', 'so its resistance goes up.', 'The graph is a curve.'] : ['The resistance is constant,', 'so the graph is a straight line', 'through the origin.']; say.forEach((t, i) => text(ctx, t, L, B + 92 + i * 20, {size: 14, color: C.mute})); }
 }
 const read = S => ({...S, V: S.mode === 'graph' ? S.gV : S.V, R: S.mode === 'graph' ? S.gR : [S.R1, S.R2, S.R3], broken: Number(S.broken) - 1});
@@ -141,4 +147,4 @@ lab({title: 'Circuit builder', level: 'S4 Physics · electricity', lead: 'Choose
     {q: 'The graph of voltage against current for a filament lamp gets steeper. Which explanation is right?', options: ['The filament gets hotter, so its resistance increases', 'The current gets used up in the lamp', 'The lamp gets brighter, so its resistance decreases'], answer: 'The filament gets hotter, so its resistance increases', traps: [['The current gets used up in the lamp', 'Current is not used up. The same current flows into the lamp and out of it.'], ['The lamp gets brighter, so its resistance decreases', 'Voltage is up the side, so a steeper line means a bigger resistance.']], hint: 'R = V ÷ I. What does a steeper line say about R? What happens to the filament?', why: 'More current makes the metal filament hotter. The electrons are slowed down more in a hot metal, so the resistance increases.', setup: {mode: 'graph', part: 'lamp', gV: 10}}],
   runs: {columns: ['Circuit', 'Voltage', 'Resistances', 'Total resistance', 'Current', 'Power'], take({S: raw}) { const S = read(raw); if (graph(S)) { const I = curveI(S.part, S.V, S.R); return [S.part === 'lamp' ? 'Filament lamp' : 'Resistor', `${tidy(S.V)} V`, '–', `${tidy(S.V / I)} Ω`, amps(I), `${tidy(sig(S.V * I, 3))} W`]; } const s = solve(S);
     return [{one: 'One component', s2: 'Two in series', s3: 'Three in series', p2: 'Two in parallel', p3: 'Three in parallel', mixed: '1 in series with 2 and 3 in parallel', mixed2: '1 and 2 in series, in parallel with 3'}[S.layout] + (S.on ? S.broken >= 0 ? `, ${S.broken + 1} broken` : '' : ', switch open'), `${tidy(S.V)} V`, S.R.slice(0, count(S.layout)).map(r => `${show(r)} Ω`).join(', '), s.live ? `${tidy(s.RT)} Ω` : 'no path', amps(s.I), `${tidy(sig(s.P, 3))} W`]; }},
-  cover: {set: {layout: 'mixed', V: 12, R1: 5, R2: 10, R3: 6, M: '3', values: false}, wait: 500}});
+  cover: {set: {layout: 's2', V: 12, R1: 5, R2: 8, values: false}, wait: 500}});

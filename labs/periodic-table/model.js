@@ -28,6 +28,12 @@ export function ionShells(e) { const q = ion(e), s = [...e.shells]; s[s.length -
 export const commonest = e => e.isotopes.length ? e.isotopes.reduce((a, b) => b[1] > a[1] ? b : a)[0] : Math.round(e.mass);
 /** Weighted mean of mass numbers: Σ(mass number × share) ÷ Σ share. */
 export const meanMass = list => list.reduce((t, [a, p]) => t + a * p, 0) / list.reduce((t, x) => t + x[1], 0);
+/** The natural isotopes as [mass number, %]. With exactly two, the share of the lighter one can be changed. */
+export const shares = (e, share) => { const l = e.isotopes; return l.length === 2 ? [[l[0][0], share], [l[1][0], round(100 - share, 2)]] : l; };
+/** The elements in the same column (`group`) or row (`period`) as this one, in order. */
+export function line(e, along) { const [c, r] = place(e); if (along === 'period') return ELEMENTS.filter(x => x.period === e.period); return r > 7 ? ELEMENTS.filter(x => x.type === e.type) : ELEMENTS.filter(x => { const p = place(x); return p[0] === c && p[1] <= 7 && (x.z > 1 || e.z === 1); }); }
+/** How a property changes from this element to the next one down the group or across the period: 1, −1, 0, or null when it cannot be told. */
+export function nextStep(e, along, k) { const l = line(e, along), to = l[l.indexOf(e) + 1]; if (!to || value(to, k) == null || value(e, k) == null) return null; return {to, way: Math.sign(value(to, k) - value(e, k))}; }
 /** Relative formula mass broken into one row per element. Null when the formula cannot be read. */
 export function formula(f) {
   const a = atoms(String(f).replace(/\s/g, '')); if (!a) return null; const rows = Object.entries(a).map(([sym, n]) => ({sym, n, e: BY[sym]})); if (rows.some(r => !r.e)) return {unknown: rows.filter(r => !r.e).map(r => r.sym)};
